@@ -4,34 +4,41 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Catálogo de Videojuegos</title>
+  <meta name="description" content="Catálogo de videojuegos con buscador y guía del orden de la historia de cada saga." />
   <link rel="stylesheet" href="estilos.css" />
+  <script src="script.js" defer></script>
 </head>
 <body>
   <header>
     <h1>Catálogo de Videojuegos</h1>
     <p>Explora diferentes videojuegos, estilos y mundos.</p>
+    <p class="subtitulo">Busca un juego o una saga y descubre en qué orden jugar su historia.</p>
   </header>
 
-  <main>
-    <section>
-      <h2>Minecraft</h2>
-      <p>Juego de construcción, supervivencia y aventura en mundos formados por bloques.</p>
-    </section>
+  <div class="controles">
+    <input
+      id="buscador"
+      type="search"
+      placeholder="Buscar juego, saga o género… (ej. God of War)"
+      aria-label="Buscar videojuegos"
+      autocomplete="off"
+    />
+    <select id="filtro-saga" aria-label="Filtrar por saga">
+      <option value="">Todas las sagas</option>
+    </select>
+    <select id="orden" aria-label="Ordenar resultados">
+      <option value="historia">Orden de la historia</option>
+      <option value="lanzamiento">Año de lanzamiento</option>
+      <option value="nombre">Nombre (A–Z)</option>
+    </select>
+  </div>
 
-    <section>
-      <h2>The Legend of Zelda: Breath of the Wild</h2>
-      <p>Aventura de mundo abierto enfocada en la exploración, acertijos y libertad de movimiento.</p>
-    </section>
+  <p id="conteo" aria-live="polite"></p>
 
-    <section>
-      <h2>Red Dead Redemption 2</h2>
-      <p>Aventura de acción y narrativa ambientada en el viejo oeste con un mundo muy detallado.</p>
-    </section>
+  <main id="resultados"></main>
 
-    <section>
-      <h2>Hollow Knight</h2>
-      <p>Juego de acción y plataformas en 2D con exploración interconectada y ambientación oscura.</p>
-    </section>
-  </main>
+  <footer>
+    <p>Proyecto del bloque de Querétaro · El orden mostrado es el orden recomendado de la historia dentro de cada saga.</p>
+  </footer>
 </body>
 </html>
