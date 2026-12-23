@@ -6,7 +6,6 @@
   <title>Catálogo de Videojuegos</title>
   <meta name="description" content="Catálogo de videojuegos con buscador y guía del orden de la historia de cada saga." />
   <link rel="stylesheet" href="estilos.css" />
-  <script src="script.js" defer></script>
 </head>
 <body>
   <header>
@@ -40,5 +39,291 @@
   <footer>
     <p>Proyecto del bloque de Querétaro · El orden mostrado es el orden recomendado de la historia dentro de cada saga.</p>
   </footer>
+  <script>
+/* ============================================================
+   Catálogo de Videojuegos
+   Para agregar un juego nuevo, copia un bloque { ... } de la
+   lista JUEGOS y cambia sus datos. El campo "orden" es el lugar
+   del juego dentro de la historia de su saga (1 = el primero
+   que conviene jugar). El buscador y los filtros se actualizan
+   solos, no hay que tocar nada más.
+   ============================================================ */
+
+const JUEGOS = [
+  // ---------- God of War (orden cronológico de la historia) ----------
+  { titulo: "God of War: Ascension", saga: "God of War", anio: 2013, plataforma: "PS3", genero: "Acción", orden: 1, descripcion: "Kratos se rebela contra Ares y rompe su juramento con los dioses." },
+  { titulo: "God of War: Chains of Olympus", saga: "God of War", anio: 2008, plataforma: "PSP", genero: "Acción", orden: 2, descripcion: "Kratos sirve a los dioses mientras el sol desaparece del cielo." },
+  { titulo: "God of War", saga: "God of War", anio: 2005, plataforma: "PS2", genero: "Acción", orden: 3, descripcion: "Kratos busca la caja de Pandora para matar a Ares, el dios de la guerra." },
+  { titulo: "God of War: Betrayal", saga: "God of War", anio: 2007, plataforma: "Móvil", genero: "Acción", orden: 4, descripcion: "Aventura portátil: Kratos persigue a un asesino enviado por los dioses." },
+  { titulo: "God of War: Ghost of Sparta", saga: "God of War", anio: 2010, plataforma: "PSP", genero: "Acción", orden: 5, descripcion: "Kratos busca a su hermano Deimos, dado por muerto." },
+  { titulo: "God of War II", saga: "God of War", anio: 2007, plataforma: "PS2", genero: "Acción", orden: 6, descripcion: "Traicionado por Zeus, Kratos viaja en el tiempo para cambiar su destino." },
+  { titulo: "God of War III", saga: "God of War", anio: 2010, plataforma: "PS3", genero: "Acción", orden: 7, descripcion: "La guerra final contra el Olimpo y el enfrentamiento con Zeus." },
+  { titulo: "God of War (2018)", saga: "God of War", anio: 2018, plataforma: "PS4", genero: "Acción / RPG", orden: 8, descripcion: "Años después, Kratos vive en tierras nórdicas con su hijo Atreus." },
+  { titulo: "God of War Ragnarök", saga: "God of War", anio: 2022, plataforma: "PS4 / PS5", genero: "Acción / RPG", orden: 9, descripcion: "Padre e hijo enfrentan el fin del mundo nórdico y a Odín." },
+  { titulo: "God of War Ragnarök: Valhalla", saga: "God of War", anio: 2023, plataforma: "PS4 / PS5", genero: "DLC / Roguelike", orden: 10, descripcion: "Epílogo gratuito: Kratos enfrenta su pasado en el Valhalla." },
+
+  // ---------- Halo ----------
+  { titulo: "Halo: Reach", saga: "Halo", anio: 2010, plataforma: "Xbox 360", genero: "Shooter", orden: 1, descripcion: "El equipo Noble defiende el planeta Reach antes del primer Halo." },
+  { titulo: "Halo: Combat Evolved", saga: "Halo", anio: 2001, plataforma: "Xbox", genero: "Shooter", orden: 2, descripcion: "El Jefe Maestro descubre el anillo Halo y su secreto." },
+  { titulo: "Halo 2", saga: "Halo", anio: 2004, plataforma: "Xbox", genero: "Shooter", orden: 3, descripcion: "La guerra llega a la Tierra y conocemos al Inquisidor." },
+  { titulo: "Halo 3: ODST", saga: "Halo", anio: 2009, plataforma: "Xbox 360", genero: "Shooter", orden: 4, descripcion: "Un soldado ODST busca a su escuadrón en Nueva Mombasa." },
+  { titulo: "Halo 3", saga: "Halo", anio: 2007, plataforma: "Xbox 360", genero: "Shooter", orden: 5, descripcion: "El final de la guerra contra el Covenant y el Flood." },
+  { titulo: "Halo 4", saga: "Halo", anio: 2012, plataforma: "Xbox 360", genero: "Shooter", orden: 6, descripcion: "El Jefe Maestro despierta ante un enemigo Forerunner." },
+  { titulo: "Halo 5: Guardians", saga: "Halo", anio: 2015, plataforma: "Xbox One", genero: "Shooter", orden: 7, descripcion: "El equipo Osiris persigue al Jefe Maestro, declarado traidor." },
+  { titulo: "Halo Infinite", saga: "Halo", anio: 2021, plataforma: "Xbox Series / PC", genero: "Shooter", orden: 8, descripcion: "El Jefe Maestro lucha en el anillo Zeta Halo contra los Desterrados." },
+
+  // ---------- Resident Evil ----------
+  { titulo: "Resident Evil 0", saga: "Resident Evil", anio: 2002, plataforma: "GameCube", genero: "Survival horror", orden: 1, descripcion: "Rebecca y Billy investigan el tren y la mansión antes del primer juego." },
+  { titulo: "Resident Evil", saga: "Resident Evil", anio: 1996, plataforma: "PlayStation", genero: "Survival horror", orden: 2, descripcion: "El equipo S.T.A.R.S. queda atrapado en una mansión llena de zombis." },
+  { titulo: "Resident Evil 2", saga: "Resident Evil", anio: 1998, plataforma: "PlayStation", genero: "Survival horror", orden: 3, descripcion: "Leon y Claire escapan de Raccoon City infectada." },
+  { titulo: "Resident Evil 3: Nemesis", saga: "Resident Evil", anio: 1999, plataforma: "PlayStation", genero: "Survival horror", orden: 4, descripcion: "Jill huye de la ciudad perseguida por la criatura Nemesis." },
+  { titulo: "Resident Evil 4", saga: "Resident Evil", anio: 2005, plataforma: "GameCube", genero: "Acción / Horror", orden: 5, descripcion: "Leon rescata a la hija del presidente en un pueblo de España." },
+  { titulo: "Resident Evil 5", saga: "Resident Evil", anio: 2009, plataforma: "PS3 / Xbox 360", genero: "Acción", orden: 6, descripcion: "Chris y Sheva investigan un arma biológica en África." },
+  { titulo: "Resident Evil 6", saga: "Resident Evil", anio: 2012, plataforma: "PS3 / Xbox 360", genero: "Acción", orden: 7, descripcion: "Varias historias se cruzan en un brote mundial." },
+  { titulo: "Resident Evil 7: Biohazard", saga: "Resident Evil", anio: 2017, plataforma: "PS4 / Xbox One / PC", genero: "Survival horror", orden: 8, descripcion: "Ethan busca a su esposa en la casa de la familia Baker." },
+  { titulo: "Resident Evil Village", saga: "Resident Evil", anio: 2021, plataforma: "PS5 / Xbox Series / PC", genero: "Survival horror", orden: 9, descripcion: "Ethan busca a su hija en un pueblo dominado por monstruos." },
+
+  // ---------- Grand Theft Auto (por época de la historia) ----------
+  { titulo: "Grand Theft Auto: Vice City", saga: "Grand Theft Auto", anio: 2002, plataforma: "PS2", genero: "Mundo abierto", orden: 1, descripcion: "Tommy Vercetti construye su imperio criminal en 1986." },
+  { titulo: "Grand Theft Auto: San Andreas", saga: "Grand Theft Auto", anio: 2004, plataforma: "PS2", genero: "Mundo abierto", orden: 2, descripcion: "CJ regresa a Los Santos en 1992 y levanta a su banda." },
+  { titulo: "Grand Theft Auto III", saga: "Grand Theft Auto", anio: 2001, plataforma: "PS2", genero: "Mundo abierto", orden: 3, descripcion: "Claude recorre Liberty City tras una traición." },
+  { titulo: "Grand Theft Auto IV", saga: "Grand Theft Auto", anio: 2008, plataforma: "PS3 / Xbox 360", genero: "Mundo abierto", orden: 4, descripcion: "Niko Bellic busca el sueño americano en Liberty City." },
+  { titulo: "Grand Theft Auto V", saga: "Grand Theft Auto", anio: 2013, plataforma: "PS3 / Xbox 360", genero: "Mundo abierto", orden: 5, descripcion: "Michael, Franklin y Trevor planean grandes golpes en Los Santos." },
+
+  // ---------- The Legend of Zelda (orden recomendado) ----------
+  { titulo: "The Legend of Zelda: Skyward Sword", saga: "The Legend of Zelda", anio: 2011, plataforma: "Wii", genero: "Aventura", orden: 1, descripcion: "El origen de la leyenda: Link baja de las nubes a la superficie." },
+  { titulo: "The Legend of Zelda: Ocarina of Time", saga: "The Legend of Zelda", anio: 1998, plataforma: "Nintendo 64", genero: "Aventura", orden: 2, descripcion: "Link viaja en el tiempo para detener a Ganondorf." },
+  { titulo: "The Legend of Zelda: Majora's Mask", saga: "The Legend of Zelda", anio: 2000, plataforma: "Nintendo 64", genero: "Aventura", orden: 3, descripcion: "Tres días para salvar Términa de la caída de la luna." },
+  { titulo: "The Legend of Zelda: The Wind Waker", saga: "The Legend of Zelda", anio: 2002, plataforma: "GameCube", genero: "Aventura", orden: 4, descripcion: "Link navega un mar inmenso buscando a su hermana." },
+  { titulo: "The Legend of Zelda: Twilight Princess", saga: "The Legend of Zelda", anio: 2006, plataforma: "GameCube / Wii", genero: "Aventura", orden: 5, descripcion: "Link se transforma en lobo para salvar Hyrule del crepúsculo." },
+  { titulo: "The Legend of Zelda: Breath of the Wild", saga: "The Legend of Zelda", anio: 2017, plataforma: "Nintendo Switch", genero: "Aventura / Mundo abierto", orden: 6, descripcion: "Aventura de mundo abierto enfocada en la exploración, acertijos y libertad de movimiento." },
+  { titulo: "The Legend of Zelda: Tears of the Kingdom", saga: "The Legend of Zelda", anio: 2023, plataforma: "Nintendo Switch", genero: "Aventura / Mundo abierto", orden: 7, descripcion: "Link explora el cielo y las profundidades de Hyrule." },
+
+  // ---------- Assassin's Creed (por época de la historia) ----------
+  { titulo: "Assassin's Creed Odyssey", saga: "Assassin's Creed", anio: 2018, plataforma: "PS4 / Xbox One / PC", genero: "Acción / RPG", orden: 1, descripcion: "Un mercenario espartano en la antigua Grecia." },
+  { titulo: "Assassin's Creed Origins", saga: "Assassin's Creed", anio: 2017, plataforma: "PS4 / Xbox One / PC", genero: "Acción / RPG", orden: 2, descripcion: "Bayek y el nacimiento de la hermandad en Egipto." },
+  { titulo: "Assassin's Creed Valhalla", saga: "Assassin's Creed", anio: 2020, plataforma: "PS4 / PS5 / Xbox / PC", genero: "Acción / RPG", orden: 3, descripcion: "Eivor lidera a su clan vikingo en Inglaterra." },
+  { titulo: "Assassin's Creed", saga: "Assassin's Creed", anio: 2007, plataforma: "PS3 / Xbox 360", genero: "Acción / Sigilo", orden: 4, descripcion: "Altaïr caza templarios durante las cruzadas." },
+  { titulo: "Assassin's Creed II", saga: "Assassin's Creed", anio: 2009, plataforma: "PS3 / Xbox 360", genero: "Acción / Sigilo", orden: 5, descripcion: "Ezio Auditore busca venganza en la Italia del Renacimiento." },
+  { titulo: "Assassin's Creed IV: Black Flag", saga: "Assassin's Creed", anio: 2013, plataforma: "PS3 / PS4 / Xbox / PC", genero: "Acción / Aventura", orden: 6, descripcion: "Edward Kenway, pirata y asesino en el Caribe." },
+  { titulo: "Assassin's Creed III", saga: "Assassin's Creed", anio: 2012, plataforma: "PS3 / Xbox 360", genero: "Acción / Sigilo", orden: 7, descripcion: "Connor lucha en la independencia de Estados Unidos." },
+  { titulo: "Assassin's Creed Syndicate", saga: "Assassin's Creed", anio: 2015, plataforma: "PS4 / Xbox One / PC", genero: "Acción / Sigilo", orden: 8, descripcion: "Los gemelos Frye liberan el Londres victoriano." },
+
+  // ---------- The Witcher ----------
+  { titulo: "The Witcher", saga: "The Witcher", anio: 2007, plataforma: "PC", genero: "RPG", orden: 1, descripcion: "Geralt de Rivia recupera su memoria cazando monstruos." },
+  { titulo: "The Witcher 2: Assassins of Kings", saga: "The Witcher", anio: 2011, plataforma: "PC / Xbox 360", genero: "RPG", orden: 2, descripcion: "Geralt es acusado de matar a un rey y busca al verdadero asesino." },
+  { titulo: "The Witcher 3: Wild Hunt", saga: "The Witcher", anio: 2015, plataforma: "PS4 / Xbox One / PC / Switch", genero: "RPG / Mundo abierto", orden: 3, descripcion: "Geralt busca a Ciri antes de que la Cacería Salvaje la encuentre." },
+
+  // ---------- Red Dead Redemption ----------
+  { titulo: "Red Dead Redemption 2", saga: "Red Dead Redemption", anio: 2018, plataforma: "PS4 / Xbox One / PC", genero: "Acción / Mundo abierto", orden: 1, descripcion: "Aventura de acción y narrativa ambientada en el viejo oeste con un mundo muy detallado." },
+  { titulo: "Red Dead Redemption", saga: "Red Dead Redemption", anio: 2010, plataforma: "PS3 / Xbox 360", genero: "Acción / Mundo abierto", orden: 2, descripcion: "John Marston caza a su antigua banda para proteger a su familia." },
+
+  // ---------- Hollow Knight ----------
+  { titulo: "Hollow Knight", saga: "Hollow Knight", anio: 2017, plataforma: "PC / Switch / PS4 / Xbox One", genero: "Metroidvania", orden: 1, descripcion: "Juego de acción y plataformas en 2D con exploración interconectada y ambientación oscura." },
+  { titulo: "Hollow Knight: Silksong", saga: "Hollow Knight", anio: 2025, plataforma: "PC / Switch / PS5 / Xbox", genero: "Metroidvania", orden: 2, descripcion: "Hornet explora el reino de Telalejana, atrapada y sin sus armas." },
+
+  // ---------- Minecraft ----------
+  { titulo: "Minecraft", saga: "Minecraft", anio: 2011, plataforma: "PC / Consolas / Móvil", genero: "Construcción / Supervivencia", orden: 1, descripcion: "Juego de construcción, supervivencia y aventura en mundos formados por bloques." },
+
+  // ---------- Super Mario ----------
+  { titulo: "Super Mario Bros.", saga: "Super Mario", anio: 1985, plataforma: "NES", genero: "Plataformas", orden: 1, descripcion: "Mario recorre el Reino Champiñón para rescatar a la princesa Peach." },
+  { titulo: "Super Mario Bros. 3", saga: "Super Mario", anio: 1988, plataforma: "NES", genero: "Plataformas", orden: 2, descripcion: "Mario y Luigi enfrentan a los Koopalings en ocho mundos." },
+  { titulo: "Super Mario World", saga: "Super Mario", anio: 1990, plataforma: "SNES", genero: "Plataformas", orden: 3, descripcion: "Mario conoce a Yoshi en la isla de los dinosaurios." },
+  { titulo: "Super Mario 64", saga: "Super Mario", anio: 1996, plataforma: "Nintendo 64", genero: "Plataformas 3D", orden: 4, descripcion: "Mario salta a los mundos dentro de los cuadros del castillo de Peach." },
+  { titulo: "Super Mario Galaxy", saga: "Super Mario", anio: 2007, plataforma: "Wii", genero: "Plataformas 3D", orden: 5, descripcion: "Mario viaja entre planetas para detener a Bowser." },
+  { titulo: "Super Mario Odyssey", saga: "Super Mario", anio: 2017, plataforma: "Nintendo Switch", genero: "Plataformas 3D", orden: 6, descripcion: "Mario y Cappy recorren reinos de todo el mundo." },
+
+  // ---------- Pokémon ----------
+  { titulo: "Pokémon Rojo y Azul", saga: "Pokémon", anio: 1996, plataforma: "Game Boy", genero: "RPG", orden: 1, descripcion: "El inicio de la aventura: atrapa Pokémon y vence a la Liga de Kanto." },
+  { titulo: "Pokémon Oro y Plata", saga: "Pokémon", anio: 1999, plataforma: "Game Boy Color", genero: "RPG", orden: 2, descripcion: "Nueva región, Johto, y el regreso a Kanto." },
+  { titulo: "Pokémon Rubí y Zafiro", saga: "Pokémon", anio: 2002, plataforma: "Game Boy Advance", genero: "RPG", orden: 3, descripcion: "Hoenn, entre el Team Magma y el Team Aqua." },
+  { titulo: "Pokémon Diamante y Perla", saga: "Pokémon", anio: 2006, plataforma: "Nintendo DS", genero: "RPG", orden: 4, descripcion: "Sinnoh y los Pokémon legendarios del tiempo y el espacio." },
+  { titulo: "Pokémon Blanco y Negro", saga: "Pokémon", anio: 2010, plataforma: "Nintendo DS", genero: "RPG", orden: 5, descripcion: "Teselia y el debate sobre liberar a los Pokémon." },
+  { titulo: "Pokémon Escarlata y Púrpura", saga: "Pokémon", anio: 2022, plataforma: "Nintendo Switch", genero: "RPG / Mundo abierto", orden: 6, descripcion: "Paldea en mundo abierto, a tu propio ritmo." },
+
+  // ---------- Final Fantasy (historias independientes) ----------
+  { titulo: "Final Fantasy", saga: "Final Fantasy", anio: 1987, plataforma: "NES", genero: "RPG", orden: 1, descripcion: "Cuatro guerreros de la luz restauran los cristales." },
+  { titulo: "Final Fantasy VI", saga: "Final Fantasy", anio: 1994, plataforma: "SNES", genero: "RPG", orden: 2, descripcion: "Un grupo de rebeldes contra el imperio y el villano Kefka." },
+  { titulo: "Final Fantasy VII", saga: "Final Fantasy", anio: 1997, plataforma: "PlayStation", genero: "RPG", orden: 3, descripcion: "Cloud y Avalancha contra la corporación Shinra y Sefirot." },
+  { titulo: "Final Fantasy X", saga: "Final Fantasy", anio: 2001, plataforma: "PS2", genero: "RPG", orden: 4, descripcion: "Tidus y Yuna peregrinan para derrotar a Sinh." },
+  { titulo: "Final Fantasy XVI", saga: "Final Fantasy", anio: 2023, plataforma: "PS5 / PC", genero: "RPG / Acción", orden: 5, descripcion: "Clive Rosfield y los eikons en un mundo de fantasía oscura." },
+
+  // ---------- Metal Gear (orden cronológico) ----------
+  { titulo: "Metal Gear Solid 3: Snake Eater", saga: "Metal Gear", anio: 2004, plataforma: "PS2", genero: "Sigilo", orden: 1, descripcion: "Naked Snake en la selva durante la Guerra Fría." },
+  { titulo: "Metal Gear Solid: Peace Walker", saga: "Metal Gear", anio: 2010, plataforma: "PSP", genero: "Sigilo", orden: 2, descripcion: "Big Boss funda su ejército privado en Costa Rica." },
+  { titulo: "Metal Gear Solid V: The Phantom Pain", saga: "Metal Gear", anio: 2015, plataforma: "PS4 / Xbox One / PC", genero: "Sigilo / Mundo abierto", orden: 3, descripcion: "Venom Snake construye Diamond Dogs y busca venganza." },
+  { titulo: "Metal Gear Solid", saga: "Metal Gear", anio: 1998, plataforma: "PlayStation", genero: "Sigilo", orden: 4, descripcion: "Solid Snake se infiltra en Shadow Moses." },
+  { titulo: "Metal Gear Solid 4: Guns of the Patriots", saga: "Metal Gear", anio: 2008, plataforma: "PS3", genero: "Sigilo", orden: 5, descripcion: "El último capítulo de Solid Snake contra Liquid Ocelot." },
+
+  // ---------- Devil May Cry (orden cronológico) ----------
+  { titulo: "Devil May Cry 3", saga: "Devil May Cry", anio: 2005, plataforma: "PS2", genero: "Acción", orden: 1, descripcion: "Un joven Dante enfrenta a su hermano Vergil." },
+  { titulo: "Devil May Cry", saga: "Devil May Cry", anio: 2001, plataforma: "PS2", genero: "Acción", orden: 2, descripcion: "Dante explora la isla Mallet cazando demonios." },
+  { titulo: "Devil May Cry 4", saga: "Devil May Cry", anio: 2008, plataforma: "PS3 / Xbox 360", genero: "Acción", orden: 3, descripcion: "Nero y Dante contra la Orden de la Espada." },
+  { titulo: "Devil May Cry 2", saga: "Devil May Cry", anio: 2003, plataforma: "PS2", genero: "Acción", orden: 4, descripcion: "Dante y Lucia defienden la isla Vie de Marli." },
+  { titulo: "Devil May Cry 5", saga: "Devil May Cry", anio: 2019, plataforma: "PS4 / Xbox One / PC", genero: "Acción", orden: 5, descripcion: "Nero, Dante y V contra el rey demonio Urizen." },
+
+  // ---------- Uncharted ----------
+  { titulo: "Uncharted: Drake's Fortune", saga: "Uncharted", anio: 2007, plataforma: "PS3", genero: "Acción / Aventura", orden: 1, descripcion: "Nathan Drake busca el tesoro de El Dorado." },
+  { titulo: "Uncharted 2: Among Thieves", saga: "Uncharted", anio: 2009, plataforma: "PS3", genero: "Acción / Aventura", orden: 2, descripcion: "La búsqueda de la ciudad perdida de Shambhala." },
+  { titulo: "Uncharted 3: Drake's Deception", saga: "Uncharted", anio: 2011, plataforma: "PS3", genero: "Acción / Aventura", orden: 3, descripcion: "Drake y Sully tras la Atlántida de las arenas." },
+  { titulo: "Uncharted 4: A Thief's End", saga: "Uncharted", anio: 2016, plataforma: "PS4", genero: "Acción / Aventura", orden: 4, descripcion: "La última aventura de Drake, junto a su hermano Sam." },
+
+  // ---------- The Last of Us ----------
+  { titulo: "The Last of Us", saga: "The Last of Us", anio: 2013, plataforma: "PS3", genero: "Acción / Supervivencia", orden: 1, descripcion: "Joel escolta a Ellie por un Estados Unidos devastado." },
+  { titulo: "The Last of Us Part II", saga: "The Last of Us", anio: 2020, plataforma: "PS4", genero: "Acción / Supervivencia", orden: 2, descripcion: "Ellie busca venganza en Seattle años después." },
+
+  // ---------- Horizon ----------
+  { titulo: "Horizon Zero Dawn", saga: "Horizon", anio: 2017, plataforma: "PS4 / PC", genero: "Acción / RPG", orden: 1, descripcion: "Aloy descubre el origen de las máquinas que dominan el mundo." },
+  { titulo: "Horizon Forbidden West", saga: "Horizon", anio: 2022, plataforma: "PS4 / PS5 / PC", genero: "Acción / RPG", orden: 2, descripcion: "Aloy viaja al oeste prohibido para salvar la vida en la Tierra." },
+
+  // ---------- Marvel's Spider-Man ----------
+  { titulo: "Marvel's Spider-Man", saga: "Marvel's Spider-Man", anio: 2018, plataforma: "PS4 / PS5 / PC", genero: "Acción / Mundo abierto", orden: 1, descripcion: "Peter Parker protege Nueva York de los Seis Siniestros." },
+  { titulo: "Marvel's Spider-Man: Miles Morales", saga: "Marvel's Spider-Man", anio: 2020, plataforma: "PS4 / PS5 / PC", genero: "Acción / Mundo abierto", orden: 2, descripcion: "Miles aprende a ser Spider-Man en Harlem." },
+  { titulo: "Marvel's Spider-Man 2", saga: "Marvel's Spider-Man", anio: 2023, plataforma: "PS5 / PC", genero: "Acción / Mundo abierto", orden: 3, descripcion: "Peter y Miles contra Kraven y Venom." },
+
+  // ---------- Batman: Arkham (orden cronológico) ----------
+  { titulo: "Batman: Arkham Origins", saga: "Batman: Arkham", anio: 2013, plataforma: "PS3 / Xbox 360 / PC", genero: "Acción", orden: 1, descripcion: "Un Batman joven con precio a su cabeza en Nochebuena." },
+  { titulo: "Batman: Arkham Asylum", saga: "Batman: Arkham", anio: 2009, plataforma: "PS3 / Xbox 360 / PC", genero: "Acción", orden: 2, descripcion: "El Joker toma el asilo Arkham y Batman entra a detenerlo." },
+  { titulo: "Batman: Arkham City", saga: "Batman: Arkham", anio: 2011, plataforma: "PS3 / Xbox 360 / PC", genero: "Acción / Mundo abierto", orden: 3, descripcion: "Gotham convierte un barrio en prisión a cielo abierto." },
+  { titulo: "Batman: Arkham Knight", saga: "Batman: Arkham", anio: 2015, plataforma: "PS4 / Xbox One / PC", genero: "Acción / Mundo abierto", orden: 4, descripcion: "El Espantapájaros y el Arkham Knight amenazan Gotham." },
+
+  // ---------- Dark Souls / Elden Ring ----------
+  { titulo: "Dark Souls", saga: "Dark Souls / Elden Ring", anio: 2011, plataforma: "PS3 / Xbox 360 / PC", genero: "RPG / Acción", orden: 1, descripcion: "El no muerto elegido recorre Lordran entre hogueras y jefes." },
+  { titulo: "Dark Souls II", saga: "Dark Souls / Elden Ring", anio: 2014, plataforma: "PS3 / Xbox 360 / PC", genero: "RPG / Acción", orden: 2, descripcion: "El portador de la maldición busca curar su destino en Drangleic." },
+  { titulo: "Dark Souls III", saga: "Dark Souls / Elden Ring", anio: 2016, plataforma: "PS4 / Xbox One / PC", genero: "RPG / Acción", orden: 3, descripcion: "El último ciclo del fuego y los señores de la ceniza." },
+  { titulo: "Elden Ring", saga: "Dark Souls / Elden Ring", anio: 2022, plataforma: "PS4 / PS5 / Xbox / PC", genero: "RPG / Mundo abierto", orden: 4, descripcion: "El Sinluz recorre las Tierras Intermedias buscando el Anillo de Elden." },
+
+  // ---------- Fallout (por época de la historia) ----------
+  { titulo: "Fallout", saga: "Fallout", anio: 1997, plataforma: "PC", genero: "RPG", orden: 1, descripcion: "El morador del refugio sale al yermo a buscar un chip de agua." },
+  { titulo: "Fallout 2", saga: "Fallout", anio: 1998, plataforma: "PC", genero: "RPG", orden: 2, descripcion: "El elegido busca el GECK para salvar su aldea." },
+  { titulo: "Fallout 3", saga: "Fallout", anio: 2008, plataforma: "PS3 / Xbox 360 / PC", genero: "RPG / Acción", orden: 3, descripcion: "El trotamundos solitario busca a su padre en Washington." },
+  { titulo: "Fallout: New Vegas", saga: "Fallout", anio: 2010, plataforma: "PS3 / Xbox 360 / PC", genero: "RPG / Acción", orden: 4, descripcion: "El mensajero decide el destino de Las Vegas tras sobrevivir a un disparo." },
+  { titulo: "Fallout 4", saga: "Fallout", anio: 2015, plataforma: "PS4 / Xbox One / PC", genero: "RPG / Acción", orden: 5, descripcion: "El superviviente busca a su hijo en la Commonwealth." },
+
+  // ---------- The Elder Scrolls ----------
+  { titulo: "The Elder Scrolls III: Morrowind", saga: "The Elder Scrolls", anio: 2002, plataforma: "PC / Xbox", genero: "RPG", orden: 1, descripcion: "El Nerevarino llega a la isla de Vvardenfell." },
+  { titulo: "The Elder Scrolls IV: Oblivion", saga: "The Elder Scrolls", anio: 2006, plataforma: "PC / Xbox 360 / PS3", genero: "RPG", orden: 2, descripcion: "Cierra los portales de Oblivion y salva Cyrodiil." },
+  { titulo: "The Elder Scrolls V: Skyrim", saga: "The Elder Scrolls", anio: 2011, plataforma: "PC / Consolas", genero: "RPG / Mundo abierto", orden: 3, descripcion: "El Sangre de Dragón enfrenta a Alduin en Skyrim." },
+
+  // ---------- Mass Effect ----------
+  { titulo: "Mass Effect", saga: "Mass Effect", anio: 2007, plataforma: "Xbox 360 / PC / PS3", genero: "RPG / Shooter", orden: 1, descripcion: "Shepard descubre la amenaza de los Segadores." },
+  { titulo: "Mass Effect 2", saga: "Mass Effect", anio: 2010, plataforma: "Xbox 360 / PC / PS3", genero: "RPG / Shooter", orden: 2, descripcion: "Shepard reúne un equipo para una misión suicida." },
+  { titulo: "Mass Effect 3", saga: "Mass Effect", anio: 2012, plataforma: "Xbox 360 / PC / PS3", genero: "RPG / Shooter", orden: 3, descripcion: "La guerra final contra los Segadores llega a la Tierra." },
+
+  // ---------- BioShock (orden cronológico) ----------
+  { titulo: "BioShock Infinite", saga: "BioShock", anio: 2013, plataforma: "PS3 / Xbox 360 / PC", genero: "Shooter", orden: 1, descripcion: "Booker rescata a Elizabeth en la ciudad flotante de Columbia." },
+  { titulo: "BioShock", saga: "BioShock", anio: 2007, plataforma: "Xbox 360 / PS3 / PC", genero: "Shooter", orden: 2, descripcion: "Jack llega a Rapture, la ciudad submarina de Andrew Ryan." },
+  { titulo: "BioShock 2", saga: "BioShock", anio: 2010, plataforma: "Xbox 360 / PS3 / PC", genero: "Shooter", orden: 3, descripcion: "Un Big Daddy busca a su Little Sister en Rapture." },
+
+  // ---------- Doom ----------
+  { titulo: "Doom", saga: "Doom", anio: 1993, plataforma: "PC", genero: "Shooter", orden: 1, descripcion: "El marine lucha contra demonios en las lunas de Marte." },
+  { titulo: "Doom II", saga: "Doom", anio: 1994, plataforma: "PC", genero: "Shooter", orden: 2, descripcion: "La invasión demoníaca llega a la Tierra." },
+  { titulo: "Doom (2016)", saga: "Doom", anio: 2016, plataforma: "PS4 / Xbox One / PC / Switch", genero: "Shooter", orden: 3, descripcion: "El Doom Slayer despierta en Marte, furioso y armado." },
+  { titulo: "Doom Eternal", saga: "Doom", anio: 2020, plataforma: "PS4 / Xbox One / PC / Switch", genero: "Shooter", orden: 4, descripcion: "El Slayer defiende la Tierra de la invasión del infierno." },
+
+  // ---------- Metroid (orden cronológico) ----------
+  { titulo: "Metroid: Zero Mission", saga: "Metroid", anio: 2004, plataforma: "Game Boy Advance", genero: "Metroidvania", orden: 1, descripcion: "La primera misión de Samus en Zebes." },
+  { titulo: "Metroid Prime", saga: "Metroid", anio: 2002, plataforma: "GameCube", genero: "Aventura / Shooter", orden: 2, descripcion: "Samus explora Tallon IV en primera persona." },
+  { titulo: "Super Metroid", saga: "Metroid", anio: 1994, plataforma: "SNES", genero: "Metroidvania", orden: 3, descripcion: "Samus regresa a Zebes tras la cría de metroid." },
+  { titulo: "Metroid Fusion", saga: "Metroid", anio: 2002, plataforma: "Game Boy Advance", genero: "Metroidvania", orden: 4, descripcion: "Samus, infectada por el parásito X, explora una estación espacial." },
+  { titulo: "Metroid Dread", saga: "Metroid", anio: 2021, plataforma: "Nintendo Switch", genero: "Metroidvania", orden: 5, descripcion: "Samus escapa de los robots E.M.M.I. en el planeta ZDR." },
+
+  // ---------- Sonic ----------
+  { titulo: "Sonic the Hedgehog", saga: "Sonic", anio: 1991, plataforma: "Sega Genesis", genero: "Plataformas", orden: 1, descripcion: "Sonic corre contra el Dr. Robotnik por las esmeraldas del caos." },
+  { titulo: "Sonic the Hedgehog 2", saga: "Sonic", anio: 1992, plataforma: "Sega Genesis", genero: "Plataformas", orden: 2, descripcion: "Sonic y Tails detienen el Death Egg." },
+  { titulo: "Sonic Adventure", saga: "Sonic", anio: 1998, plataforma: "Dreamcast", genero: "Plataformas 3D", orden: 3, descripcion: "Sonic y amigos contra Chaos en Station Square." },
+  { titulo: "Sonic Generations", saga: "Sonic", anio: 2011, plataforma: "PS3 / Xbox 360 / PC", genero: "Plataformas", orden: 4, descripcion: "El Sonic clásico y el moderno recorren zonas de toda la saga." },
+  { titulo: "Sonic Frontiers", saga: "Sonic", anio: 2022, plataforma: "PS4 / PS5 / Xbox / Switch / PC", genero: "Plataformas / Mundo abierto", orden: 5, descripcion: "Sonic explora las islas Starfall buscando a sus amigos." },
+
+  // ---------- Persona ----------
+  { titulo: "Persona 3", saga: "Persona", anio: 2006, plataforma: "PS2", genero: "RPG", orden: 1, descripcion: "Estudiantes que luchan en la Hora Oscura con sus Personas." },
+  { titulo: "Persona 4", saga: "Persona", anio: 2008, plataforma: "PS2", genero: "RPG", orden: 2, descripcion: "Un grupo de amigos investiga asesinatos en Inaba." },
+  { titulo: "Persona 5", saga: "Persona", anio: 2016, plataforma: "PS3 / PS4", genero: "RPG", orden: 3, descripcion: "Los Ladrones Fantasma roban los corazones corruptos de Tokio." },
+
+  // ---------- Kingdom Hearts (orden cronológico) ----------
+  { titulo: "Kingdom Hearts Birth by Sleep", saga: "Kingdom Hearts", anio: 2010, plataforma: "PSP", genero: "RPG / Acción", orden: 1, descripcion: "Terra, Aqua y Ventus antes de la caída de los mundos." },
+  { titulo: "Kingdom Hearts", saga: "Kingdom Hearts", anio: 2002, plataforma: "PS2", genero: "RPG / Acción", orden: 2, descripcion: "Sora, Donald y Goofy buscan a sus amigos entre mundos Disney." },
+  { titulo: "Kingdom Hearts II", saga: "Kingdom Hearts", anio: 2005, plataforma: "PS2", genero: "RPG / Acción", orden: 3, descripcion: "Sora enfrenta a la Organización XIII." },
+  { titulo: "Kingdom Hearts III", saga: "Kingdom Hearts", anio: 2019, plataforma: "PS4 / Xbox One", genero: "RPG / Acción", orden: 4, descripcion: "La batalla final contra Xehanort y la Organización XIII." },
+];
+
+const buscador = document.getElementById("buscador");
+const filtroSaga = document.getElementById("filtro-saga");
+const selectorOrden = document.getElementById("orden");
+const resultados = document.getElementById("resultados");
+const conteo = document.getElementById("conteo");
+
+// Llena el filtro de sagas automáticamente desde los datos.
+[...new Set(JUEGOS.map((juego) => juego.saga))]
+  .sort((a, b) => a.localeCompare(b))
+  .forEach((saga) => {
+    const opcion = document.createElement("option");
+    opcion.value = saga;
+    opcion.textContent = saga;
+    filtroSaga.appendChild(opcion);
+  });
+
+// Quita acentos y pasa a minúsculas, para que "ragnarok"
+// encuentre "Ragnarök" y "accion" encuentre "Acción".
+function normalizar(texto) {
+  return texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function mostrar() {
+  const texto = normalizar(buscador.value.trim());
+  const sagaElegida = filtroSaga.value;
+
+  const lista = JUEGOS.filter((juego) => {
+    const coincideTexto =
+      !texto ||
+      normalizar(
+        juego.titulo + " " + juego.saga + " " + juego.genero + " " + juego.plataforma
+      ).includes(texto);
+    const coincideSaga = !sagaElegida || juego.saga === sagaElegida;
+    return coincideTexto && coincideSaga;
+  });
+
+  if (selectorOrden.value === "historia") {
+    lista.sort(
+      (a, b) => a.saga.localeCompare(b.saga) || a.orden - b.orden
+    );
+  } else if (selectorOrden.value === "lanzamiento") {
+    lista.sort((a, b) => a.anio - b.anio || a.titulo.localeCompare(b.titulo));
+  } else {
+    lista.sort((a, b) => a.titulo.localeCompare(b.titulo));
+  }
+
+  conteo.textContent =
+    lista.length + (lista.length === 1 ? " juego encontrado" : " juegos encontrados");
+
+  if (lista.length === 0) {
+    resultados.innerHTML =
+      '<p class="vacio">No se encontró ningún juego. Prueba con otro nombre, saga o género.</p>';
+    return;
+  }
+
+  resultados.innerHTML = lista
+    .map(
+      (juego) => `
+      <section class="tarjeta">
+        <p class="saga">${juego.saga}</p>
+        <h2>${juego.titulo}</h2>
+        <p class="meta">${juego.anio} · ${juego.plataforma} · ${juego.genero}</p>
+        <p class="descripcion">${juego.descripcion}</p>
+        <p class="orden">▶ Orden en la historia: #${juego.orden}</p>
+      </section>`
+    )
+    .join("");
+}
+
+buscador.addEventListener("input", mostrar);
+filtroSaga.addEventListener("change", mostrar);
+selectorOrden.addEventListener("change", mostrar);
+
+mostrar();
+  </script>
 </body>
 </html>
