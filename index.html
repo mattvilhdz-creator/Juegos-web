@@ -11,7 +11,7 @@
   <header>
     <h1>Catálogo de Videojuegos</h1>
     <p>Explora diferentes videojuegos, estilos y mundos.</p>
-    <p class="subtitulo">Busca un juego o una saga y descubre en qué orden jugar su historia.</p>
+    <p class="subtitulo">Busca un juego o una saga y tócalo para ver el orden completo de su historia.</p>
   </header>
 
   <div class="controles">
@@ -35,6 +35,12 @@
   <p id="conteo" aria-live="polite"></p>
 
   <main id="resultados"></main>
+
+
+  <dialog id="detalle">
+    <button id="cerrar-detalle" aria-label="Cerrar">✕</button>
+    <div id="detalle-contenido"></div>
+  </dialog>
 
   <footer>
     <p>Proyecto del bloque de Querétaro · El orden mostrado es el orden recomendado de la historia dentro de cada saga.</p>
@@ -252,6 +258,9 @@ const filtroSaga = document.getElementById("filtro-saga");
 const selectorOrden = document.getElementById("orden");
 const resultados = document.getElementById("resultados");
 const conteo = document.getElementById("conteo");
+const detalle = document.getElementById("detalle");
+const detalleContenido = document.getElementById("detalle-contenido");
+const cerrarDetalle = document.getElementById("cerrar-detalle");
 
 // Llena el filtro de sagas automáticamente desde los datos.
 [...new Set(JUEGOS.map((juego) => juego.saga))]
@@ -314,6 +323,7 @@ function mostrar() {
         <p class="meta">${juego.anio} · ${juego.plataforma} · ${juego.genero}</p>
         <p class="descripcion">${juego.descripcion}</p>
         <p class="orden">▶ Orden en la historia: #${juego.orden}</p>
+        <button class="ver-historia" data-titulo="${juego.titulo}">Ver orden de la historia</button>
       </section>`
     )
     .join("");
@@ -322,6 +332,47 @@ function mostrar() {
 buscador.addEventListener("input", mostrar);
 filtroSaga.addEventListener("change", mostrar);
 selectorOrden.addEventListener("change", mostrar);
+
+
+// Al tocar un juego se abre su historia: la saga completa en orden.
+function abrirDetalle(titulo) {
+  const juego = JUEGOS.find((j) => j.titulo === titulo);
+  if (!juego) return;
+  const sagaCompleta = JUEGOS
+    .filter((j) => j.saga === juego.saga)
+    .sort((a, b) => a.orden - b.orden);
+  detalleContenido.innerHTML = `
+    <p class="saga">${juego.saga}</p>
+    <h2>${juego.titulo}</h2>
+    <p class="meta">${juego.anio} · ${juego.plataforma} · ${juego.genero}</p>
+    <p class="descripcion">${juego.descripcion}</p>
+    <h3>Orden de la historia de ${juego.saga}</h3>
+    <ol class="lista-historia">
+      ${sagaCompleta.map((j) => `
+        <li class="${j.titulo === juego.titulo ? "actual" : ""}">
+          <strong>#${j.orden} ${j.titulo}</strong> (${j.anio})
+          <br><span>${j.descripcion}</span>
+        </li>`).join("")}
+    </ol>`;
+  if (typeof detalle.showModal === "function") {
+    detalle.showModal();
+  } else {
+    detalle.setAttribute("open", "");
+  }
+}
+
+resultados.addEventListener("click", (evento) => {
+  const boton = evento.target.closest(".ver-historia");
+  const tarjeta = evento.target.closest(".tarjeta");
+  const titulo = boton ? boton.dataset.titulo
+    : tarjeta ? tarjeta.querySelector("h2").textContent : null;
+  if (titulo) abrirDetalle(titulo);
+});
+
+cerrarDetalle.addEventListener("click", () => detalle.close());
+detalle.addEventListener("click", (evento) => {
+  if (evento.target === detalle) detalle.close();
+});
 
 mostrar();
   </script>
