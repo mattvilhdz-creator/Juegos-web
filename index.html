@@ -474,15 +474,21 @@ function mostrar() {
       if (!porSaga.has(juego.saga)) porSaga.set(juego.saga, []);
       porSaga.get(juego.saga).push(juego);
     }
-    conteo.textContent = porSaga.size + " sagas · toca una saga para ver sus juegos en orden";
-    resultados.innerHTML = '<div class="menu-sagas">' + [...porSaga.entries()]
+    conteo.textContent = porSaga.size + " sagas · desliza cada fila de lado, como Netflix";
+    resultados.innerHTML = [...porSaga.entries()]
       .sort((a, b) => a[0].localeCompare(b[0]))
       .map(([saga, juegos]) => `
-        <button type="button" class="saga-boton" data-saga="${saga}">
-          <span class="saga-nombre">${saga}</span>
-          <span class="saga-dato">${juegos.length} ${juegos.length === 1 ? "juego" : "juegos"} en orden ➜</span>
-        </button>`)
-      .join("") + "</div>";
+      <section class="fila-saga">
+        <h2 class="titulo-fila">${saga} <span>${juegos.length} ${juegos.length === 1 ? "juego" : "juegos"} en orden ➜</span></h2>
+        <div class="fila-juegos">
+          ${juegos.sort((a, b) => a.orden - b.orden).map(tarjeta).join("")}
+        </div>
+        <div class="mover-fila-botones">
+          <button type="button" class="mover-fila" data-direccion="-1">⬅ Anterior</button>
+          <button type="button" class="mover-fila" data-direccion="1">Siguiente ➡</button>
+        </div>
+      </section>`)
+      .join("");
     return;
   }
 
@@ -887,11 +893,11 @@ function buscarClase(elemento, clase) {
 }
 
 resultados.addEventListener("click", (evento) => {
-  const botonSaga = buscarClase(evento.target, "saga-boton");
-  if (botonSaga) {
-    filtroSaga.value = botonSaga.dataset.saga;
-    mostrar();
-    window.scrollTo(0, 0);
+  const mover = buscarClase(evento.target, "mover-fila");
+  if (mover) {
+    const seccion = buscarClase(mover, "fila-saga");
+    const fila = seccion ? seccion.querySelector(".fila-juegos") : null;
+    if (fila) fila.scrollLeft += Number(mover.dataset.direccion) * 290;
     return;
   }
   if (buscarClase(evento.target, "volver-sagas")) {
