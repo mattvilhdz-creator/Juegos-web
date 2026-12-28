@@ -458,24 +458,347 @@ function mostrar() {
     return;
   }
 
-  resultados.innerHTML = lista
-    .map(
-      (juego) => `
+  const tarjeta = (juego) => `
       <section class="tarjeta">
         <p class="saga">${juego.saga}</p>
         <h2>${juego.titulo}</h2>
             <p class="descripcion">${juego.descripcion}</p>
         <p class="orden">▶ Orden en la historia: #${juego.orden}</p>
-        <button class="ver-historia" data-titulo="${juego.titulo}">Leer historia completa</button>
-      </section>`
-    )
-    .join("");
+        <button type="button" class="ver-historia" data-titulo="${juego.titulo}">Leer historia completa</button>
+      </section>`;
+
+  if (selectorOrden.value === "historia" && !texto && !sagaElegida) {
+    // Primero las sagas: toca una saga y se abren sus juegos en orden.
+    const porSaga = new Map();
+    for (const juego of JUEGOS) {
+      if (!porSaga.has(juego.saga)) porSaga.set(juego.saga, []);
+      porSaga.get(juego.saga).push(juego);
+    }
+    conteo.textContent = porSaga.size + " sagas · toca una saga para ver sus juegos en orden";
+    resultados.innerHTML = '<div class="menu-sagas">' + [...porSaga.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([saga, juegos]) => `
+        <button type="button" class="saga-boton" data-saga="${saga}">
+          <span class="saga-nombre">${saga}</span>
+          <span class="saga-dato">${juegos.length} ${juegos.length === 1 ? "juego" : "juegos"} en orden ➜</span>
+        </button>`)
+      .join("") + "</div>";
+    return;
+  }
+
+  if (selectorOrden.value === "historia" && sagaElegida && !texto) {
+    // Los juegos de la saga elegida, uno debajo de otro, en orden.
+    conteo.textContent = sagaElegida + " · " + lista.length + (lista.length === 1 ? " juego" : " juegos") + " en orden de la historia";
+    resultados.innerHTML =
+      '<button type="button" class="volver-sagas">⬅ Volver a las sagas</button>' +
+      '<h2 class="titulo-fila">' + sagaElegida + "</h2>" +
+      '<div class="lista-saga">' +
+      lista.sort((a, b) => a.orden - b.orden).map(tarjeta).join("") +
+      "</div>" +
+      '<button type="button" class="volver-sagas">⬅ Volver a las sagas</button>';
+    return;
+  }
+
+  resultados.innerHTML = '<div class="cuadricula">' + lista.map(tarjeta).join("") + "</div>";
 }
 
 buscador.addEventListener("input", mostrar);
 filtroSaga.addEventListener("change", mostrar);
 selectorOrden.addEventListener("change", mostrar);
 
+
+// Texto propio de cada juego, para no repetir lo mismo en toda la saga.
+const CREACION_JUEGO = {
+  "Five Nights at Freddy's": "Scott Cawthon lo programó prácticamente solo con Clickteam Fusion después de que un crítico dijera que los personajes de su juego anterior parecían animatrónicos aterradores. En vez de rendirse, convirtió esa crítica en la idea central: una pizzería de noche, cámaras de seguridad y muy poca electricidad. Salió el 8 de agosto de 2014 y los youtubers lo hicieron viral en semanas.",
+  "Five Nights at Freddy's 2": "Salió apenas tres meses después del primero, en noviembre de 2014, porque Scott ya tenía la fórmula dominada. Quitó las puertas, que eran tu defensa principal, y te dejó solo una máscara de Freddy y una linterna. Aunque lleva el número 2, en la historia ocurre antes que el primer juego: es una precuela disfrazada.",
+  "Five Nights at Freddy's 3": "Para la tercera entrega, de marzo de 2015, Scott cambió todo otra vez: ya no hay muchos animatrónicos, solo uno, Springtrap, dentro de una atracción de terror llamada Fazbear's Fright. Tu defensa es engañarlo con sonidos y reiniciar los sistemas que fallan. Los minijuegos escondidos de este juego revelan por primera vez qué pasó con William Afton.",
+  "Five Nights at Freddy's 4": "En julio de 2015 Scott sacó la saga de la pizzería y la metió a la casa de un niño. Aquí no hay cámaras: defiendes tu cuarto escuchando la respiración de las pesadillas en las puertas, con solo una linterna. Es el juego que cuenta la mordida de 1983 y el que más asustó a muchos fans por su sonido.",
+  "Five Nights at Freddy's: Sister Location": "Salió en octubre de 2016 y fue el primer juego de la saga con voces completas y una historia contada noche por noche, como capítulos. Trabajas en una instalación subterránea con Circus Baby, que te habla y te guía... aunque no siempre dice la verdad. Scott lo anunció como algo distinto y cumplió: cada noche se juega diferente.",
+  "Freddy Fazbear's Pizzeria Simulator": "Scott lo lanzó gratis en diciembre de 2017 disfrazado de juego simple de armar tu pizzería, como una broma para los fans. Debajo del simulador escondía el final más importante de la saga: Henry, el socio de Afton, reúne a todos los animatrónicos poseídos para quemarlos y liberar las almas. Es el cierre de la historia clásica.",
+  "Five Nights at Freddy's: Help Wanted": "Este ya no lo hizo Scott solo: lo desarrolló Steel Wool Studios y salió en 2019 para realidad virtual. Dentro del juego, Fazbear Entertainment crea una colección de minijuegos para burlarse de su propia leyenda, pero al escanear placas viejas meten un virus: Glitchtrap, la nueva forma de William Afton. Así nació la etapa moderna de la saga.",
+  "Five Nights at Freddy's: Security Breach": "Steel Wool lo lanzó en diciembre de 2021 y es el cambio más grande de la saga: ya no estás sentado en una oficina, caminas libremente por todo el Mega Pizzaplex como Gregory, un niño atrapado de noche, ayudado por Glamrock Freddy. Es un juego de aventura y sigilo en 3D, muy distinto a las cámaras de los primeros.",
+  "God of War": "David Jaffe y Santa Monica Studio crearon a Kratos como un guerrero espartano atormentado que servía a los dioses del Olimpo. El juego mezcló combates brutales con las Espadas del Caos, puzles, escalada y jefes gigantes inspirados en la mitología griega. Su misión central era encontrar la Caja de Pandora para poder matar a Ares, el dios de la guerra.",
+  "God of War (2018)": "Cory Barlog regresó para reinventar la saga en la mitología nórdica, con un Kratos mayor que intenta criar a su hijo Atreus. La cámara se colocó detrás del hombro y el hacha Leviatán, que vuelve a la mano al lanzarla, se convirtió en su arma principal. Toda la aventura se presenta como una sola toma continua, sin cortes visibles de cámara.",
+  "God of War II": "Cory Barlog dirigió esta secuela para PlayStation 2, en la que Zeus traiciona a Kratos y le quita casi todo su poder. Kratos viaja en busca de las Hermanas del Destino para cambiar el momento de su muerte y vengarse del Olimpo. El juego exprimió la consola con escenarios enormes, como la pelea inicial contra el Coloso de Rodas.",
+  "God of War III": "Santa Monica Studio cerró la etapa griega llevando la guerra directamente al Monte Olimpo, con Kratos subiendo a lomos de los Titanes. El salto a PlayStation 3 permitió jefes y escenarios de una escala mucho mayor, empezando por la batalla contra Poseidón. Cada dios que cae provoca un desastre en el mundo, como inundaciones o plagas.",
+  "God of War Ragnarök": "Santa Monica Studio continuó la historia nórdica durante el Fimbulvetr, el invierno que anuncia el fin del mundo. Atreus ya es adolescente y busca respuestas sobre su identidad mientras Thor y Odín se convierten en la gran amenaza. Por primera vez en la etapa nórdica también se puede controlar a Atreus en partes importantes de la historia.",
+  "God of War Ragnarök: Valhalla": "Este contenido extra gratuito convirtió el Valhalla en una prueba donde Kratos revive combates y recuerdos de su pasado. Su estructura se parece a los juegos roguelite: cada intento cambia y las mejoras se eligen sobre la marcha. La historia sirve como un cierre personal para Kratos, que debe decidir qué clase de dios quiere ser.",
+  "God of War: Ascension": "Santa Monica Studio hizo esta precuela para contar cómo Kratos intentó romper su juramento con Ares, perseguido por las Furias. Fue el primer juego de la saga con modo multijugador, donde varios guerreros peleaban en arenas inspiradas en la mitología griega. Su campaña también probó combates y puzles con la capacidad de reconstruir o destruir partes del escenario.",
+  "God of War: Betrayal": "Esta entrega salió para teléfonos móviles antiguos y cambió la acción en tres dimensiones por un estilo lateral en dos dimensiones. Javaground desarrolló la aventura, en la que Kratos es acusado de asesinar a Argos y persigue al verdadero culpable para limpiar su nombre. Los controles se simplificaron mucho para que pudiera jugarse con el teclado de un celular de la época.",
+  "God of War: Chains of Olympus": "Ready at Dawn llevó a Kratos a la PSP en su primera aventura portátil, ambientada antes del juego original. La historia gira en torno a la desaparición de Helios, el dios del sol, y al intento de Morfeo de cubrir el mundo de oscuridad. El equipo tuvo que adaptar los combates enormes de la saga a una consola mucho más pequeña sin perder la sensación de fuerza de Kratos.",
+  "God of War: Ghost of Sparta": "Ready at Dawn volvió a la PSP con una historia centrada en Deimos, el hermano perdido de Kratos. El viaje lo lleva hasta la Atlántida y le obliga a enfrentar recuerdos de su madre, Calisto, y de su infancia en Esparta. Aunque era portátil, el juego buscó escenas más personales y emotivas que la entrega anterior de PSP.",
+  "Halo 2": "Bungie amplió la guerra contra el Covenant y permitió controlar también al Inquisidor, un élite caído en desgracia. Se añadió la posibilidad de usar dos armas pequeñas a la vez y de abordar vehículos enemigos. Su multijugador por Xbox Live ayudó a popularizar el juego en línea en consolas.",
+  "Halo 3": "Bungie cerró la trilogía original en Xbox 360 con el Jefe Maestro y el Inquisidor luchando contra los Flood y el Profeta de la Verdad. La campaña permitió cooperativo para varios jugadores y añadió equipamiento como la burbuja protectora. También estrenó Forge, un editor para crear mapas, y un modo teatro para ver repeticiones de las partidas.",
+  "Halo 3: ODST": "Bungie hizo esta entrega como una historia más pequeña y melancólica dentro de Nueva Mombasa tras la invasión Covenant. Controlas al Novato, un soldado ODST sin la fuerza ni el escudo de un Spartan, que busca a su escuadrón durante la noche. La ciudad se explora con un visor especial y una banda sonora de jazz muy distinta al resto de la saga.",
+  "Halo 4": "343 Industries tomó el relevo de Bungie y despertó al Jefe Maestro años después de Halo 3, a bordo de la nave Forward Unto Dawn. La historia se centra en Cortana, que está deteriorándose, y en los Prometeos, enemigos creados por los Forerunner. El tono se volvió más personal, mostrando el lado humano del Jefe Maestro.",
+  "Halo 5: Guardians": "343 Industries dividió la campaña entre el Jefe Maestro, que desobedece órdenes, y el Spartan Locke, enviado a cazarlo. Cada protagonista va acompañado por un escuadrón, pensado para jugar en cooperativo en línea. El movimiento se volvió más rápido con impulsos, deslizamientos y la capacidad de apuntar flotando en el aire.",
+  "Halo Infinite": "343 Industries llevó al Jefe Maestro al anillo Zeta Halo, ocupado por los Desterrados liderados por Escharum. La campaña apostó por zonas abiertas que se pueden explorar con más libertad que en entregas anteriores. El gancho retráctil se convirtió en la herramienta estrella para moverse, robar armas y acercarse a los enemigos.",
+  "Halo: Combat Evolved": "Bungie creó Halo como el juego estrella del lanzamiento de la primera Xbox, con el Jefe Maestro y Cortana escapando del Covenant. La aventura transcurre en un anillo gigante donde se combinan disparos, vehículos y escenarios abiertos. Solo podías llevar dos armas a la vez, una decisión que influyó en muchos shooters posteriores.",
+  "Halo: Reach": "Bungie se despidió de Halo con una precuela sobre el Equipo Noble y la caída del planeta Reach. En lugar del Jefe Maestro, controlas a Noble Seis, un Spartan que puedes personalizar con distintas piezas de armadura. El juego añadió habilidades como el sprint, el jetpack y el bloqueo de armadura.",
+  "Resident Evil": "Shinji Mikami y Capcom crearon esta aventura de terror en una mansión llena de zombis, trampas y puzles. Podías jugar como Chris Redfield o Jill Valentine, cada uno con ventajas y escenas distintas. Las cámaras fijas y los controles tipo tanque hacían que cada pasillo se sintiera peligroso.",
+  "Resident Evil 0": "Capcom contó lo ocurrido justo antes del primer juego, con Rebecca Chambers investigando un tren detenido en el bosque. La acompaña Billy Coen, un fugitivo, y puedes cambiar entre ambos personajes para resolver puzles. En vez de baúles para guardar objetos, podías dejar cosas en el suelo y volver por ellas.",
+  "Resident Evil 2": "Hideki Kamiya dirigió esta secuela en Raccoon City, donde Leon S. Kennedy y Claire Redfield intentan escapar de la ciudad infectada. Gran parte del juego ocurre en una comisaría convertida en laberinto de llaves, puzles y pasillos oscuros. Las campañas de ambos personajes se cruzan y se complementan entre sí.",
+  "Resident Evil 3: Nemesis": "Capcom puso a Jill Valentine escapando de Raccoon City mientras una criatura llamada Némesis la persigue sin descanso. La ciudad se explora más que la mansión o la comisaría, con calles, tiendas y una torre del reloj. Se añadió la esquiva rápida y la posibilidad de fabricar munición mezclando pólvora.",
+  "Resident Evil 4": "Shinji Mikami reinventó la saga enviando a Leon a una aldea de España para rescatar a Ashley, la hija del presidente. La cámara se colocó detrás del hombro para apuntar con mucha más precisión que en los juegos clásicos. Los enemigos ya no eran zombis lentos, sino aldeanos infectados por Las Plagas que corrían, hablaban y usaban armas.",
+  "Resident Evil 5": "Capcom llevó a Chris Redfield a África junto a Sheva Alomar para investigar una nueva amenaza biológica. Fue el primer juego principal pensado para jugarse entero en cooperativo, con otro jugador o con la computadora controlando a tu compañero. La acción ganó peso frente al terror, con tiroteos a plena luz del día y enemigos muy agresivos.",
+  "Resident Evil 6": "Capcom intentó hacer el juego más grande de la saga con varias campañas entrelazadas protagonizadas por Leon, Chris, Jake y Ada. La historia salta entre países afectados por ataques bioterroristas y mezcla terror, acción militar y persecuciones. Los personajes por fin podían moverse mientras disparaban, rodar y pelear cuerpo a cuerpo con más libertad.",
+  "Resident Evil 7: Biohazard": "Capcom devolvió el terror a una casa cerrada y cambió la cámara a primera persona para que todo se sintiera más cercano. Ethan Winters busca a su esposa desaparecida y termina atrapado con la familia Baker en Luisiana. El nuevo motor RE Engine dio a la casa un aspecto sucio y realista, y en PlayStation se podía jugar con realidad virtual.",
+  "Resident Evil Village": "Capcom continuó la historia de Ethan en un pueblo europeo cubierto de nieve, dominado por Madre Miranda y sus cuatro señores. Cada zona tiene un estilo distinto, desde el castillo de Lady Dimitrescu hasta una fábrica llena de máquinas. El juego mezcla el terror de la entrega anterior con más exploración, tiroteos y un mercader llamado el Duque.",
+  "Assassin's Creed": "Ubisoft Montreal creó la saga con Jade Raymond como productora y Patrice Désilets como director creativo, inspirándose en las Cruzadas y en la secta de los Asesinos. Altaïr podía escalar casi cualquier edificio de ciudades como Jerusalén y Damasco. La idea de revivir recuerdos de un antepasado con el Animus nació aquí.",
+  "Assassin's Creed II": "Ubisoft Montreal corrigió casi todo lo criticado del primero y presentó a Ezio Auditore en la Italia del Renacimiento, con Leonardo da Vinci como aliado. Agregó comprar tiendas, mejorar la villa familiar y nadar. Ezio se volvió tan querido que protagonizó dos juegos más.",
+  "Assassin's Creed III": "Ubisoft Montreal llevó la historia a la independencia de Estados Unidos con Connor, un protagonista mitad mohawk y mitad británico. Estrenó un motor nuevo, AnvilNext, con batallas grandes, nieve y cacería en el bosque. También introdujo por primera vez los combates navales en la saga.",
+  "Assassin's Creed IV: Black Flag": "Ubisoft Montreal convirtió la saga en aventura de piratas en el Caribe, con Edward Kenway capitaneando su barco, el Jackdaw. Podías abordar barcos enemigos, buscar tesoros en islas y cazar ballenas. Las canciones marineras que canta la tripulación se volvieron muy queridas.",
+  "Assassin's Creed Odyssey": "Ubisoft Quebec llevó la saga a la antigua Grecia y la acercó mucho al rol: podías elegir entre Kassandra o Alexios, tomar decisiones en diálogos y cambiar el final. Sumó batallas navales grandes y mercenarios que te cazaban si hacías demasiado escándalo. El mapa de islas griegas fue uno de los más grandes de la serie.",
+  "Assassin's Creed Origins": "Ubisoft Montreal se tomó un año extra para reinventar la saga y contar su origen en el antiguo Egipto, con Bayek y su esposa Aya. Cambió el combate por uno más parecido a los juegos de rol, con niveles y armas con estadísticas. También dejó explorar tumbas y pirámides por dentro.",
+  "Assassin's Creed Syndicate": "Ubisoft Quebec ambientó la historia en el Londres victoriano de la Revolución Industrial, con los gemelos Jacob y Evie Frye como protagonistas jugables. Agregó un gancho para subir edificios rápido y peleas entre pandillas por controlar barrios. También se podía manejar carruajes por la ciudad.",
+  "Assassin's Creed Valhalla": "Ubisoft Montreal puso al vikingo Eivor a conquistar Inglaterra, fundando su propio asentamiento que crece con tus decisiones. Los asaltos en barco a monasterios eran parte central del juego. También volvió la hoja oculta y se pudo elegir el género del protagonista.",
+  "Grand Theft Auto III": "Rockstar North dio el salto más importante de la saga: dejó la vista desde arriba y creó Liberty City en 3D, donde podías moverte libremente, robar coches y elegir misiones. Usó el motor RenderWare y puso radio con música y locutores dentro de los coches. Ese mundo abierto cambió para siempre los videojuegos.",
+  "Grand Theft Auto IV": "Rockstar North estrenó el motor RAGE y reconstruyó Liberty City con un tono mucho más serio y realista, centrado en Niko Bellic, un inmigrante que busca una nueva vida. La física nueva hacía que los cuerpos y los coches reaccionaran de forma más natural. También agregó celular dentro del juego para llamar a amigos y aceptar planes.",
+  "Grand Theft Auto V": "Rockstar North reunió a tres protagonistas jugables, Michael, Franklin y Trevor, y te dejaba cambiar entre ellos incluso en mitad de una misión. Los Santos y sus alrededores formaron el mapa más grande de la saga hasta ese momento. Poco después llegó GTA Online, que mantuvo el juego vivo durante muchos años.",
+  "Grand Theft Auto: San Andreas": "Rockstar North creó un estado entero con tres ciudades grandes y campo entre ellas, mucho más grande que los mapas anteriores. CJ podía comer, entrenar, cambiar de ropa y mejorar habilidades, casi como en un juego de rol. También sumó pandillas que peleaban por barrios y la opción de nadar, que antes no existía.",
+  "Grand Theft Auto: Vice City": "Rockstar North lo hizo justo después de GTA III, reutilizando su base pero llevándola a una ciudad inspirada en el Miami de los años 80, con neón, música de la época y trajes de colores. Por primera vez en la saga el protagonista, Tommy Vercetti, tenía voz propia y una historia contada como película de mafiosos. También dejó comprar negocios y casas, algo nuevo para la serie.",
+  "Hollow Knight": "El equipo australiano Team Cherry, de solo tres personas, lo financió con una campaña en Kickstarter y dibujó a mano su mundo de insectos. Hallownest es un reino subterráneo enorme que se explora sin mapa claro, perdiéndote y descubriendo caminos. Su dificultad y su música melancólica lo volvieron un clásico independiente.",
+  "Hollow Knight: Silksong": "Team Cherry lo anunció primero como contenido extra de Hollow Knight y luego creció hasta ser un juego completo con Hornet como protagonista. Hornet es más rápida y ágil que el Caballero, con herramientas y misiones nuevas en el reino de Pharloom. Los fans lo esperaron durante años con mucha paciencia y memes.",
+  "Red Dead Redemption": "Rockstar San Diego tomó la idea de su juego Red Dead Revolver y la convirtió en un mundo abierto del oeste con John Marston buscando a su antigua banda. Montar a caballo por el desierto, cazar y ayudar a desconocidos era el corazón del juego. Su final se volvió uno de los más recordados de los videojuegos.",
+  "Red Dead Redemption 2": "Rockstar Games tardó años en crear el oeste más detallado de los videojuegos, con Arthur Morgan y la banda de Dutch huyendo mientras su época se acaba. Los caballos, el clima, la caza y hasta la barba de Arthur cambian con el tiempo. Cada pueblo reacciona según lo que hayas hecho antes.",
+  "The Legend of Zelda: Breath of the Wild": "Nintendo rompió casi todas las reglas de la saga: Hyrule es un mundo abierto enorme donde puedes ir casi a cualquier lugar desde el inicio, incluso directo al jefe final. La física permite quemar, congelar, escalar y usar el viento a tu favor. Fue el gran juego de lanzamiento de Nintendo Switch.",
+  "The Legend of Zelda: Majora's Mask": "Nintendo lo hizo en poco tiempo reutilizando muchos modelos de Ocarina of Time, pero con una idea muy distinta: la luna caerá en tres días y hay que repetir ese ciclo una y otra vez. Las máscaras dejaban a Link transformarse en Deku, Goron o Zora. Su tono oscuro y triste lo hizo muy diferente a otros Zelda.",
+  "The Legend of Zelda: Ocarina of Time": "Nintendo llevó Zelda al 3D por primera vez con Shigeru Miyamoto y un equipo que tuvo que inventar cómo pelear y explorar en tres dimensiones. De ahí salió el sistema de fijar enemigos con un botón, que luego copiaron muchos juegos. Link niño y Link adulto se conectan viajando en el tiempo con la Ocarina.",
+  "The Legend of Zelda: Skyward Sword": "Nintendo lo diseñó para Wii pensando en el control con movimiento: la espada de Link se movía siguiendo tu mano con el Wii MotionPlus. La historia ocurre antes que las demás y cuenta el origen de la Espada Maestra y de la maldición que une a Link, Zelda y Ganon. También introdujo a Fay, el espíritu que vive dentro de la espada.",
+  "The Legend of Zelda: Tears of the Kingdom": "Nintendo tomó el Hyrule de Breath of the Wild y le sumó islas flotantes en el cielo y un enorme mundo subterráneo. La gran novedad fue construir vehículos y máquinas pegando piezas con la habilidad Ultramano. Eso convirtió a los jugadores en inventores dentro del juego.",
+  "The Legend of Zelda: The Wind Waker": "Nintendo cambió el aspecto realista que muchos esperaban por dibujos animados con colores vivos, y al principio eso causó mucha polémica. Link navega en un barco que habla, el Mascarón Rojo, por un mar enorme lleno de islas. El viento se controlaba tocando una batuta mágica.",
+  "The Legend of Zelda: Twilight Princess": "Nintendo respondió a quienes pedían un Zelda más oscuro y adulto, con un Link que se convierte en lobo y entra al Reino del Crepúsculo. Midna, su compañera, se volvió uno de los personajes más queridos de la serie. Salió para GameCube y también fue juego de lanzamiento de Wii.",
+  "The Witcher": "El estudio polaco CD Projekt Red hizo su primer juego adaptando los libros de Andrzej Sapkowski, usando una versión modificada del motor de Neverwinter Nights. Geralt de Rivia cazaba monstruos por dinero y tomaba decisiones sin una respuesta claramente buena. Su éxito en computadora salvó al estudio y dio inicio a la saga.",
+  "The Witcher 2: Assassins of Kings": "CD Projekt Red creó su propio motor, el REDengine, y contó una historia política donde Geralt es acusado de matar a un rey. Una decisión importante a mitad del juego cambiaba gran parte de la aventura, con lugares y misiones distintos. Su aspecto gráfico era de lo mejor en computadora en su época.",
+  "The Witcher 3: Wild Hunt": "CD Projekt Red llevó a Geralt a un mundo abierto enorme para buscar a Ciri, su hija adoptiva, mientras la Cacería Salvaje la perseguía. Las misiones secundarias tenían historias tan buenas como la principal, con decisiones que dolían. Ganó premios a mejor juego del año en muchos lugares.",
+  "Final Fantasy": "Hironobu Sakaguchi y su equipo en Square hicieron este juego cuando la empresa estaba en problemas de dinero. Se llamó Final Fantasy porque pensaban que podía ser su último intento. La idea era crear una aventura larga con un grupo de héroes que tú mismo eliges al empezar.",
+  "Final Fantasy VI": "Square quiso contar una historia más adulta, con un villano que de verdad gana a mitad del juego. No hay un solo héroe principal: el grupo es grande y cada personaje tiene su momento importante. La música de Nobuo Uematsu incluye una escena famosa de ópera dentro del juego.",
+  "Final Fantasy VII": "Square dejó Nintendo y se pasó a la primera PlayStation buscando más espacio para videos y escenarios grandes. Los personajes se mueven sobre fondos dibujados como pinturas, y las peleas se ven en tres dimensiones. La historia de Cloud y la empresa Shinra mezcló ciencia ficción con temas del planeta y la energía.",
+  "Final Fantasy X": "Fue el primer Final Fantasy con voces para los personajes, gracias a la potencia de la PlayStation 2. El equipo quiso contar una historia de amor y de un viaje largo, contada por Tidus como un recuerdo. También cambiaron las peleas para que puedas ver el orden de turnos y cambiar personajes en pleno combate.",
+  "Final Fantasy XVI": "El equipo liderado por Naoki Yoshida quiso un juego más oscuro y adulto, parecido a una serie de fantasía medieval. Las peleas ya no son por turnos: controlas a Clive en tiempo real, como en un juego de acción. Los monstruos gigantes llamados Eikons se enfrentan en batallas enormes que parecen de película.",
+  "Metal Gear Solid": "Kojima llevó su saga de espías a la primera PlayStation y usó escenas de cine, voces y cámaras dramáticas para contar la historia. Snake se infiltra solo en una base en Alaska tomada por terroristas. El juego rompía la cuarta pared: un jefe lee tu tarjeta de memoria y te pide que cambies el control de puerto.",
+  "Metal Gear Solid 3: Snake Eater": "Hideo Kojima quiso contar el origen de Big Boss y llevó la acción a la selva en plena Guerra Fría. Ahí Snake debe cazar animales para comer, curarse heridas y pintarse la cara para esconderse entre las plantas. Es una precuela: pasa muchos años antes que los demás juegos de la saga.",
+  "Metal Gear Solid 4: Guns of the Patriots": "Kojima quiso cerrar la historia de Solid Snake, ya viejo y cansado, en un mundo donde la guerra es un negocio controlado por máquinas. Fue hecho para mostrar la potencia de la PlayStation 3, con escenas larguísimas como de película. Snake puede usar un traje que copia los colores y texturas de la pared donde se pega.",
+  "Metal Gear Solid V: The Phantom Pain": "Fue el último Metal Gear de Kojima en Konami y el primero con un mundo abierto enorme para infiltrarse como quieras. Puedes llegar a una base enemiga de día o de noche, a caballo o en helicóptero, y resolver cada misión a tu manera. Tu compañero puede ser un caballo, un perro o un francotirador que te cubre desde lejos.",
+  "Metal Gear Solid: Peace Walker": "Kojima lo hizo pensando en la consola portátil PSP, para jugar misiones cortas fuera de casa. Por eso las misiones son más breves y puedes jugarlas con amigos en equipo. Además de espiar, construyes tu propia base y reclutas soldados para tu ejército privado.",
+  "Pokémon Blanco y Negro": "Game Freak quiso que todo se sintiera nuevo, así que durante la historia solo aparecen Pokémon nuevos, ninguno de los viejos. La región de Teselia está inspirada en Nueva York, con una ciudad enorme llena de rascacielos. La historia pregunta algo serio: si está bien tener Pokémon encerrados en Poké Balls.",
+  "Pokémon Diamante y Perla": "Fueron los primeros Pokémon principales en la Nintendo DS, y aprovecharon su pantalla táctil y su conexión a internet. Eso permitió intercambiar y pelear con gente de otros países sin estar en el mismo lugar. La región de Sinnoh está inspirada en una isla del norte de Japón, con nieve y montañas.",
+  "Pokémon Escarlata y Púrpura": "Game Freak dio el salto a un mundo abierto de verdad, donde puedes ir a casi cualquier lugar en el orden que quieras. Tu Pokémon legendario sirve también como moto para moverte rápido por tierra, agua y aire. La región de Paldea está inspirada en España, con pueblos, comida y hasta una plaza parecida a una de toros.",
+  "Pokémon Oro y Plata": "Game Freak quiso que el mundo se sintiera vivo, así que agregaron el día y la noche según la hora real. También sumaron la crianza, para que dos Pokémon pudieran tener una cría. Al terminar la historia puedes viajar a la región del juego anterior y seguir jugando ahí.",
+  "Pokémon Rojo y Azul": "Satoshi Tajiri creó la idea recordando cuando de niño coleccionaba insectos cerca de su casa en Japón. Junto a su equipo en Game Freak hizo un juego donde atrapas criaturas y las intercambias con amigos usando un cable. Salieron dos versiones distintas para que nadie pudiera completar la colección jugando solo.",
+  "Pokémon Rubí y Zafiro": "Con la Game Boy Advance, el equipo pudo usar muchos más colores y crear una región llena de mar, volcanes y selva. La historia se centra en dos equipos rivales: uno quiere más tierra y el otro más océano. También estrenaron los concursos Pokémon, donde no peleas sino que muestras a tu Pokémon en un escenario.",
+  "Super Mario 64": "Nintendo tuvo que inventar cómo se movía Mario en un mundo en tres dimensiones, algo nuevo para casi todos. Por eso el control de la consola trae una palanca que permite caminar despacio o correr según cuánto la empujes. El castillo funciona como un lugar central desde donde entras a cada mundo a buscar estrellas.",
+  "Super Mario Bros.": "Shigeru Miyamoto y Takashi Tezuka lo crearon en Nintendo pensando en un juego que se pudiera jugar corriendo sin parar. Mario ya no solo saltaba en una pantalla fija: ahora avanzaba por mundos largos llenos de tuberías, bloques y secretos. El equipo probó mucho el salto para que se sintiera justo y divertido.",
+  "Super Mario Bros. 3": "El equipo de Nintendo quiso que Mario pudiera volar, y de ahí nació el traje de mapache con su cola. También agregaron un mapa del mundo para elegir caminos y guardar objetos en un inventario. Fue un juego tan grande para su consola que empujó al límite lo que el NES podía mostrar.",
+  "Super Mario Galaxy": "El equipo de Nintendo en Tokio buscaba una idea nueva para Mario y pensó en planetas pequeños con su propia gravedad. Así Mario puede caminar por debajo de un planeta y saltar de uno a otro en el espacio. El control de la Wii se usa para recoger trocitos de estrella apuntando a la pantalla.",
+  "Super Mario Odyssey": "Nintendo quiso volver a los mundos grandes para explorar con calma, como en los Mario en 3D más viejos. La idea nueva fue Cappy, una gorra viva que Mario lanza para tomar el control de enemigos y objetos. Cada reino tiene su propio estilo, desde una ciudad con gente realista hasta un reino de comida.",
+  "Super Mario World": "Fue el juego que acompañó el lanzamiento de la Super Nintendo y sirvió para mostrar sus colores y sonidos nuevos. Miyamoto quiso darle a Mario un compañero, y así nació Yoshi, el dinosaurio que se come a los enemigos. Los niveles esconden salidas secretas que abren caminos nuevos en el mapa.",
+  "Batman: Arkham Asylum": "Rocksteady era un estudio pequeño cuando hizo este juego, encerrando a Batman una noche en el manicomio Arkham tomado por el Joker. Creó el sistema de combate fluido, donde Batman pasa de un enemigo a otro con golpes y contraataques sin detenerse. El mapa se abre poco a poco, como en los juegos de Metroid, usando nuevos aparatos.",
+  "Batman: Arkham City": "Rocksteady sacó a Batman del manicomio y lo metió en una zona entera de Gotham convertida en prisión al aire libre. Agregó planear con la capa por la ciudad, más aparatos y a Catwoman como personaje jugable en partes de la historia. El villano Hugo Strange prepara un plan secreto llamado Protocolo 10.",
+  "Batman: Arkham Knight": "Fue el cierre de la trilogía de Rocksteady en PlayStation 4, con una Gotham evacuada por una amenaza del Espantapájaros. Su gran novedad fue poder manejar el Batimóvil por la ciudad y usarlo en peleas contra tanques enemigos. Un villano nuevo, el Arkham Knight, conoce muy bien la forma de pelear de Batman.",
+  "Batman: Arkham Origins": "Lo hizo WB Games Montreal en vez de Rocksteady, y cuenta una historia de un Batman joven en una Nochebuena en Gotham. El villano Máscara Negra pone precio a la cabeza de Batman y varios asesinos, como Deathstroke, van tras él. Reutiliza la base de Arkham City, pero con una ciudad más grande y nevada.",
+  "Devil May Cry": "Nació en Capcom bajo la dirección de Hideki Kamiya, y al principio era una idea temprana para Resident Evil 4. Como el proyecto se volvió demasiado rápido y con mucha acción, terminó convirtiéndose en una saga nueva con Dante cazando demonios en un castillo gótico. Su combate premia encadenar golpes sin parar para subir tu rango de estilo.",
+  "Devil May Cry 2": "Su desarrollo fue complicado y Hideaki Itsuno entró a dirigirlo cuando el juego ya estaba avanzado. Dante se volvió mucho más serio y callado, y se sumó Lucia como segunda personaje jugable con sus propias misiones. Los escenarios son más grandes y abiertos que en el primer juego, algo que muchos fans sintieron que le quitó intensidad a las peleas.",
+  "Devil May Cry 3": "Es una precuela con un Dante joven y más bromista, dirigida por Hideaki Itsuno en Capcom. Su gran cambio fue el sistema de estilos: podías elegir pelear como Trickster para esquivar, Swordmaster para usar mejor la espada u otros estilos según tu forma de jugar. La historia enfrenta a Dante con su hermano Vergil dentro de una torre gigante llamada Temen-ni-gru.",
+  "Devil May Cry 4": "Capcom presentó aquí a Nero, un cazador nuevo con un brazo demoníaco llamado Devil Bringer que sirve para agarrar enemigos de lejos. Dante también se puede usar en la segunda mitad, con la ventaja de cambiar de estilo en plena pelea. Fue el primer juego principal de la saga que salió también en Xbox, no solo en PlayStation.",
+  "Devil May Cry 5": "Capcom lo hizo con el motor RE Engine, el mismo de los Resident Evil modernos, y por eso los personajes se ven mucho más reales. Tiene tres protagonistas jugables: Nero con brazos mecánicos intercambiables, Dante con muchas armas y V, que pelea mandando a sus criaturas. Llegó después del reinicio DmC y recuperó la historia clásica de la saga.",
+  "Horizon Forbidden West": "Aloy viaja hacia el oeste, a tierras de nuevas tribus, buscando cómo detener una plaga que está matando las plantas. Guerrilla agregó nadar bajo el agua, un gancho para subir rápido y un ala para planear desde lugares altos. El mapa incluye una San Francisco inundada y ruinas conocidas de Estados Unidos.",
+  "Horizon Zero Dawn": "Guerrilla Games, el estudio de los disparos Killzone, cambió por completo de estilo e hizo su primer mundo abierto con Aloy y máquinas con forma de dinosaurios. El equipo creó el motor Decima para mostrar selvas, desiertos y montañas con mucho detalle. La historia mezcla un futuro primitivo con la tecnología perdida de la humanidad antigua.",
+  "Marvel's Spider-Man": "Insomniac Games creó su propia versión de Peter Parker, ya con años de experiencia como héroe en Nueva York. Lo más cuidado fue balancearse entre edificios, con una física que hace que cada telaraña se pegue a un edificio real del mapa. La historia enfrenta a Spider-Man con Mister Negative y con un Doctor Octopus que empieza como su mentor.",
+  "Marvel's Spider-Man 2": "Insomniac juntó a Peter y Miles como personajes jugables entre los que puedes cambiar mientras exploras la ciudad. El mapa creció para incluir Brooklyn y Queens, y se agregaron unas alas de telaraña para volar entre edificios. Los villanos principales son Kraven el Cazador y Venom, cuyo traje negro también usa Peter por un tiempo.",
+  "Marvel's Spider-Man: Miles Morales": "Es una aventura más corta centrada en Miles Morales, que aprende a ser Spider-Man mientras Peter está de viaje. Insomniac le dio poderes propios: volverse invisible y usar una energía eléctrica llamada Venom en sus puños. La historia pasa en un Harlem nevado en Navidad, defendiendo su barrio de una empresa y una banda con tecnología.",
+  "The Last of Us": "Naughty Dog creó esta historia de Joel y Ellie viajando por un Estados Unidos destruido por una infección de hongos. A diferencia de Uncharted, aquí las balas son pocas y conviene usar sigilo, fabricar objetos y pensar antes de pelear. Salió al final de la vida de PlayStation 3 y aprovechó la consola al máximo.",
+  "The Last of Us Part II": "La secuela sigue a una Ellie mayor en Seattle y también deja jugar como Abby, mostrando la misma historia desde dos lados enemigos. Naughty Dog mejoró el sigilo con hierba alta donde esconderse y enemigos que se llaman por su nombre. Fue muy elogiado por sus opciones de accesibilidad, que ayudan a jugar a personas con distintas discapacidades.",
+  "Uncharted 2: Among Thieves": "Naughty Dog llevó a Drake tras la pista de Marco Polo y la ciudad perdida de Shambhala, pasando por lugares como Nepal y un tren en movimiento. Mejoró mucho la escalada, los tiroteos y las escenas de acción comparados con el primer juego. También fue el primer Uncharted con modo multijugador en línea.",
+  "Uncharted 3: Drake's Deception": "Esta vez la búsqueda sigue las pistas de Lawrence de Arabia hacia Iram, la ciudad perdida en el desierto. Naughty Dog creó escenas enormes como un barco que se hunde y un avión de carga del que Drake queda colgando en el aire. También muestra a Drake de joven y cómo conoció a Sully.",
+  "Uncharted 4: A Thief's End": "Fue el salto de la saga a PlayStation 4, con zonas más amplias para explorar y un gancho para columpiarse. Drake ya estaba retirado, pero vuelve a la aventura por su hermano Sam, buscando el tesoro del pirata Henry Avery. Durante el desarrollo hubo cambios de directores y Neil Druckmann y Bruce Straley tomaron el mando del proyecto.",
+  "Uncharted: Drake's Fortune": "Fue el primer juego de Naughty Dog para PlayStation 3 y el inicio de las aventuras de Nathan Drake. Mezcló disparos cubriéndote detrás de muros con escalada y búsqueda de tesoros en una isla de la selva. Drake busca El Dorado acompañado por la periodista Elena Fisher y su amigo Sully.",
+  "BioShock": "Irrational Games, liderado por Ken Levine, creó Rapture, una ciudad bajo el océano construida por un hombre que odiaba las reglas de los gobiernos. Puedes usar poderes genéticos llamados plásmidos, como lanzar fuego o electricidad con las manos. La historia critica la idea de una sociedad sin límites.",
+  "BioShock 2": "Lo hizo 2K Marin, otro estudio, mientras Irrational trabajaba en otra cosa. Esta vez juegas como un Big Daddy, el gigante con traje de buzo que antes era tu enemigo. Regresas a Rapture años después, ahora controlada por una líder con ideas totalmente opuestas a las del fundador.",
+  "BioShock Infinite": "Irrational Games dejó el fondo del mar y subió a Columbia, una ciudad flotante entre las nubes. Juegas como Booker, acompañado casi todo el tiempo por Elizabeth, que abre puertas a otros mundos. La historia mezcla viajes entre realidades con críticas a la religión y la política de su época.",
+  "Dark Souls": "FromSoftware, en Japón, lo creó después de Demon's Souls, con Hidetaka Miyazaki al frente. La idea era hacer un mundo oscuro y conectado, donde casi todos los caminos se unen sin pantallas de carga. Su dificultad no era para castigar, sino para que aprender de cada muerte se sintiera como un logro.",
+  "Dark Souls II": "Esta entrega la dirigieron Tomohiro Shibuya y Yui Tanimura, porque Miyazaki estaba ocupado con otros proyectos. El equipo probó ideas nuevas, como perder un poco de vida máxima cada vez que morías y viajar entre hogueras desde el inicio. Su mundo, Drangleic, se siente más como un sueño raro que como un lugar conectado.",
+  "Dark Souls III": "Miyazaki volvió como director para cerrar la trilogía, mezclando la velocidad de Bloodborne con el estilo clásico de Dark Souls. Lothric se diseñó como un reino que se está apagando, con cenizas por todas partes. El juego trae de vuelta lugares y personajes queridos para despedir la saga.",
+  "Elden Ring": "FromSoftware llevó su fórmula a un mundo abierto enorme, las Tierras Intermedias, que puedes recorrer a caballo. Miyazaki trabajó con el escritor George R. R. Martin, quien ayudó a crear la historia antigua de ese mundo. Si un jefe te gana, ahora puedes irte a explorar otro lado y volver más fuerte.",
+  "Fallout": "El estudio Interplay lo creó en Estados Unidos como un juego de rol por turnos, inspirado en los juegos de rol de mesa. La historia pasa mucho después de una guerra nuclear, y sales de un refugio a buscar agua para tu gente. Su humor negro y sus decisiones difíciles lo hicieron distinto a todo lo demás.",
+  "Fallout 2": "Black Isle Studios hizo la secuela en poco tiempo, aprovechando la base del primer juego. Esta vez eres descendiente del héroe anterior y buscas una herramienta para salvar a tu aldea. El mapa creció mucho y el juego se llenó de chistes y referencias a películas.",
+  "Fallout 3": "Bethesda compró la saga y la cambió por completo: de juego por turnos pasó a ser en primera persona y en 3D. Lo ambientaron en Washington D. C. destruida, con monumentos reales convertidos en ruinas. El sistema V.A.T.S. dejó pausar la pelea para apuntar a partes del cuerpo, como un guiño a los juegos viejos.",
+  "Fallout 4": "Bethesda lo llevó a Boston y agregó algo nuevo: construir y cuidar tus propios pueblos. Tu personaje ahora habla con voz propia y busca a su hijo secuestrado. También mejoraron mucho los disparos para que se sintiera más como un juego de acción.",
+  "Fallout: New Vegas": "Lo hizo Obsidian, un estudio con varios creadores de los Fallout originales, usando la base de Fallout 3. La historia gira alrededor de Las Vegas, que en este mundo sobrevivió casi intacta, y de varias facciones peleando por su poder. Tus decisiones cambian mucho el final, más que en otros juegos de la saga.",
+  "Mass Effect": "BioWare, en Canadá, creó una aventura espacial donde tus decisiones y conversaciones importan tanto como los disparos. Interpretas al comandante Shepard y formas un equipo con alienígenas muy distintos entre sí. La rueda de diálogo, para elegir cómo responder, fue su idea más copiada después.",
+  "Mass Effect 2": "BioWare quitó partes complicadas del primero y se enfocó en los personajes: reclutar a cada compañero y ganar su confianza. Todo lleva a una misión suicida final donde cualquiera puede morir si no te preparaste. Esa estructura, como una película de equipo, lo volvió el favorito de muchos.",
+  "Mass Effect 3": "BioWare cerró la trilogía con la guerra contra los Segadores, máquinas gigantes que destruyen la galaxia cada cierto tiempo. Las decisiones de los juegos anteriores se traían guardadas para afectar esta historia. Su final causó tanta polémica que el estudio tuvo que sacar un final extendido gratis.",
+  "The Elder Scrolls III: Morrowind": "Bethesda creó la isla de Vvardenfell, un lugar raro con hongos gigantes y casas hechas en caparazones. No había flechas que te dijeran a dónde ir: tenías que leer indicaciones y perderte de verdad. Ese mundo extraño se hizo a mano, rincón por rincón.",
+  "The Elder Scrolls IV: Oblivion": "Bethesda lo hizo para las consolas nuevas de su época, con un mundo verde y bonito en Cyrodiil, la capital del imperio. Agregaron voces para casi todos los personajes y una inteligencia para que la gente tuviera rutinas diarias. Las puertas de Oblivion, que llevan a un mundo de fuego, son su imagen más famosa.",
+  "The Elder Scrolls V: Skyrim": "Bethesda lo ambientó en una tierra fría de montañas y vikingos, donde los dragones regresaron después de siglos. Tu personaje es el Sangre de Dragón y puede gritar con poderes antiguos. El equipo quiso que pudieras ir a cualquier montaña que vieras en el horizonte.",
+  "Doom": "id Software lo creó con John Carmack programando un motor 3D muy rápido para las computadoras de la época y John Romero diseñando niveles llenos de pasillos, llaves y emboscadas. En vez de venderlo solo en tiendas, el equipo repartió el primer episodio como shareware para que la gente lo probara y lo compartiera. Esa mezcla de velocidad, escopetas y demonios en Marte convirtió un juego de disparos en primera persona en un fenómeno de PC.",
+  "Doom (2016)": "Tras años de intentos, id Software reinició la saga tirando una versión más lenta y cinematográfica que los fans apodaron Call of Doom. El equipo apostó por arenas cerradas, movimiento constante y ejecuciones cuerpo a cuerpo llamadas glory kills para recuperar salud. Mick Gordon compuso una banda sonora de metal industrial que sube de intensidad mientras peleas.",
+  "Doom Eternal": "La continuación expandió el combate con un gancho para la escopeta, saltos dobles, esquivas rápidas y enemigos con puntos débiles que hay que romper. Cada herramienta tiene un uso claro: la motosierra da munición, el lanzallamas da armadura y las ejecuciones dan salud. id Software también dio más peso a la historia del Doom Slayer y a mundos como la Tierra invadida y la fortaleza espacial.",
+  "Doom II": "La secuela llevó la invasión demoníaca de las lunas de Marte a la Tierra y se apoyó en el mismo motor, pero con mapas más grandes y abiertos. id Software añadió la escopeta de doble cañón, pensada para que el jugador se acercara sin miedo a enemigos mucho más duros como el Mancubus o el Arch-vile. También incluyó niveles secretos inspirados en Wolfenstein 3D como guiño a su juego anterior.",
+  "Kingdom Hearts": "Square y Disney unieron fuerzas después de una conversación casual entre empleados que compartían edificio en Japón, según cuenta el director Tetsuya Nomura. Sora, Riku y Kairi salen de su isla y viajan por mundos como Agrabah, el País de las Maravillas y Ciudad de Halloween junto a Donald y Goofy. Mezclar personajes de Final Fantasy con clásicos Disney era una idea tan rara que al principio nadie sabía si funcionaría.",
+  "Kingdom Hearts Birth by Sleep": "Esta precuela de PSP cuenta cómo Terra, Aqua y Ventus, aprendices de la Llave Espada, caen en la trampa del Maestro Xehanort años antes del primer juego. Cada uno tiene su propia ruta por los mismos mundos Disney, y hay que terminar las tres para entender la historia completa. Su sistema de comandos permite mezclar magias y ataques para crear habilidades nuevas.",
+  "Kingdom Hearts II": "La secuela arranca con Roxas viviendo unos días de verano en Villa Crepúsculo antes de revelar quién es en realidad. El combate se hizo más rápido con comandos de reacción y las formas de Sora, que cambian su ropa y le dan dos Llaves Espada a la vez. La Organización XIII, un grupo de seres sin corazón con abrigos negros, pasó a ser el centro del misterio.",
+  "Kingdom Hearts III": "Tras muchos años de espera y varios juegos en portátiles, Square Enix cerró la saga de Xehanort con mundos Disney más grandes y abiertos, como el de Toy Story y el de Frozen. Sora puede usar atracciones de parque temático como ataques, desde un barco pirata hasta una montaña rusa de luz. El final reúne a casi todos los héroes de la serie para una batalla enorme en el Cementerio de Llaves Espada.",
+  "Metroid Dread": "MercurySteam, estudio español, trabajó con Nintendo para cerrar la historia principal de Samus tras casi dos décadas desde Fusion. El juego recupera la exploración en 2D pero añade contraataques, deslizamiento y zonas de sigilo contra los robots E.M.M.I., que te persiguen y casi no se pueden dañar. Su nombre viene de un proyecto de Metroid para Nintendo DS que se canceló muchos años antes.",
+  "Metroid Fusion": "En Game Boy Advance, Samus queda infectada por el parásito X y su traje cambia a uno más ligero y orgánico. A diferencia de entregas anteriores, la computadora de a bordo, a la que Samus llama Adam, le marca misiones y rutas en la estación espacial. El gran peligro es SA-X, una copia de Samus con todo su poder que te persigue y obliga a esconderte.",
+  "Metroid Prime": "Retro Studios, un estudio de Texas, pasó la exploración de Samus a primera persona pese a que muchos fans temían que se volviera un simple juego de disparos. La clave fue el visor: escanear enemigos, puertas y ruinas de Tallon IV cuenta la historia sin interrumpir la partida. El casco se empaña, refleja el rostro de Samus en las explosiones y hace que sientas que estás dentro del traje.",
+  "Metroid: Zero Mission": "Nintendo rehízo el primer Metroid de NES para Game Boy Advance con gráficos nuevos, mapa en pantalla y controles mucho más cómodos. El equipo añadió zonas inéditas y una parte final en la que Samus pierde su traje y debe escapar con sigilo usando una pistola aturdidora. Así, una aventura que antes era muy difícil de orientarse se volvió una buena puerta de entrada a la saga.",
+  "Persona 3": "Atlus mezcló vida escolar de día con exploración de una torre oscura de noche, durante una hora secreta que casi nadie percibe. Los personajes se disparan a la cabeza con un Evoker para invocar a su Persona, una imagen que causó mucha polémica fuera de Japón. El tema central es aceptar la muerte, y el calendario avanza día a día hasta un final muy recordado.",
+  "Persona 4": "La acción se mudó de la gran ciudad a Inaba, un pueblo rural donde unos asesinatos se relacionan con un canal de televisión que aparece a medianoche en días de lluvia. El grupo entra en ese mundo televisivo para rescatar personas y enfrentar la parte de sí mismos que no quieren aceptar. El amarillo domina el arte del juego para darle un aire más luminoso que el azul de Persona 3.",
+  "Persona 5": "Atlus tardó años en hacerlo y cambió los calabozos generados al azar por palacios diseñados a mano, cada uno reflejo de los deseos torcidos de un adulto corrupto. Los protagonistas son Ladrones Fantasma que roban corazones para que los villanos confiesen sus crímenes. Su estilo visual, con menús rojos y negros que se mueven como un cómic, se volvió tan famoso como su música de jazz y funk.",
+  "Sonic Adventure": "Con Dreamcast, Sonic Team llevó al erizo a mundos 3D grandes, con ciudad, playa y ruinas, y con voces para los personajes. Cada héroe tiene su propio estilo: Sonic corre, Tails vuela, Knuckles busca esmeraldas, Amy escapa de un robot y Big pesca a su rana. Las historias se cruzan hasta enfrentar a Chaos, un monstruo de agua ligado a las Esmeraldas del Caos.",
+  "Sonic Frontiers": "Sonic Team probó por fin un mundo abierto con islas grandes para correr, escalar y resolver pequeños retos sin seguir un pasillo fijo. Entre la exploración hay niveles cortos estilo clásico y peleas contra titanes gigantes que se suben como si fueran montañas. La historia, escrita con un tono más serio, gira en torno a una inteligencia artificial llamada Sage y a los recuerdos de los amigos de Sonic.",
+  "Sonic Generations": "Para celebrar los veinte años de Sonic, Sega juntó al Sonic clásico, bajito y sin voz, con el Sonic moderno de los juegos 3D. Cada nivel se juega dos veces: de lado, como en Mega Drive, y desde atrás a toda velocidad. Rehacer zonas como Green Hill, Chemical Plant y City Escape fue una forma de repasar la historia de la saga en un solo juego.",
+  "Sonic the Hedgehog": "Sega necesitaba una mascota para competir con Mario y el diseñador Naoto Ohshima creó un erizo azul pensado para lucir velocidad en la Mega Drive. Yuji Naka programó el movimiento por cuestas y bucles, mientras Hirokazu Yasuhara diseñó niveles que premian ir rápido pero castigan chocar. Los anillos sirvieron como una forma amable de recibir daño sin morir al primer golpe.",
+  "Sonic the Hedgehog 2": "El equipo se mudó en parte a Estados Unidos para trabajar con Sega Technical Institute y pulir la fórmula a toda prisa. Aquí debutó Tails, el zorro de dos colas que puede seguir a Sonic o ser controlado por un segundo jugador. También nació el spin dash, que permite cargar velocidad agachado y salir disparado sin tomar impulso.",
+  "Super Metroid": "Para Super Nintendo, el equipo de Yoshio Sakamoto construyó un planeta Zebes enorme y conectado, pensado para perderse y volver con habilidades nuevas. Introdujo objetos que luego serían clásicos, como la bomba de energía, el rayo enganche y el salto de pared bien pulido. Su atmósfera silenciosa, con música inquietante y casi sin diálogos, se logró con muy pocos textos en pantalla."
+};
+
+const DATO_JUEGO = {
+  "Five Nights at Freddy's": "La llamada telefónica de la primera noche la grabó el propio Scott Cawthon, y el juego costó tan poco de hacer que su éxito lo convirtió en millonario.",
+  "Five Nights at Freddy's 2": "La noche 7, la noche personalizada, es considerada una de las más difíciles de toda la saga; muy pocos jugadores la han pasado sin trampas.",
+  "Five Nights at Freddy's 3": "Si completas todos los minijuegos escondidos, consigues el final bueno: las almas de los niños por fin descansan y las máscaras aparecen vacías.",
+  "Five Nights at Freddy's 4": "Scott dejó una caja cerrada en el final del juego que nunca se abrió en ningún título; su contenido sigue siendo un misterio para los fans.",
+  "Five Nights at Freddy's: Sister Location": "La voz de Circus Baby la hace Heather Masters, y su frase «¿Quieres ver la habitación?» se volvió icónica entre los fans.",
+  "Freddy Fazbear's Pizzeria Simulator": "El discurso final de Henry, mientras todo arde, es considerado el momento más emotivo de la saga, y Scott lo escribió para cerrar su historia.",
+  "Five Nights at Freddy's: Help Wanted": "Glitchtrap puede aparecer mirándote desde lejos en el menú principal si tardas en jugar, sin que hagas nada.",
+  "Five Nights at Freddy's: Security Breach": "El Mega Pizzaplex es tan grande que el juego pesa más de 80 GB, algo impensable para los primeros juegos que pesaban unos pocos megas.",
+  "God of War": "La piel pálida de Kratos no es maquillaje: son las cenizas de su esposa y su hija pegadas a su cuerpo.",
+  "God of War (2018)": "Kratos ya no grita a cada rato: ahora su frase más famosa es un simple y seco «chico» dirigido a Atreus.",
+  "God of War II": "Salió cuando PlayStation 3 ya estaba en las tiendas, y aun así fue considerado uno de los juegos más impresionantes de PlayStation 2.",
+  "God of War III": "La pelea contra Cronos ocurre sobre el cuerpo de un Titán tan grande que Kratos parece una hormiga a su lado.",
+  "God of War Ragnarök": "Thor no es el héroe musculoso de las películas: aquí es un dios enorme, borracho y muy peligroso.",
+  "God of War Ragnarök: Valhalla": "Aunque es un añadido gratuito, muchos fans lo consideran el verdadero final emocional de Kratos.",
+  "God of War: Ascension": "En su multijugador podías jurar lealtad a Zeus, Ares, Poseidón o Hades y eso cambiaba tus poderes.",
+  "God of War: Betrayal": "Es el God of War más difícil de encontrar hoy porque nació para celulares con Java y nunca llegó a consolas.",
+  "God of War: Chains of Olympus": "Kratos llega a ver a su hija Calíope en los Campos Elíseos y debe alejarse de ella para poder salvar el mundo.",
+  "God of War: Ghost of Sparta": "Al final, un sepulturero misterioso resulta ser mucho más importante de lo que parece para el destino de Kratos.",
+  "Halo 2": "Su final dejó la historia a medias con una frase del Jefe Maestro que enojó y emocionó a los fans al mismo tiempo.",
+  "Halo 3": "Su eslogan «termina la pelea» se convirtió en una de las frases más recordadas de la época de Xbox 360.",
+  "Halo 3: ODST": "Aquí no eres un superhéroe: eres un soldado común tratando de sobrevivir solo en una ciudad ocupada.",
+  "Halo 4": "Fue el primer Halo principal no hecho por Bungie, así que tuvo que demostrar que la saga podía seguir sin sus creadores.",
+  "Halo 5: Guardians": "Fue muy criticado por quitar la pantalla dividida, algo que los fans asociaban con jugar Halo en el mismo sillón.",
+  "Halo Infinite": "Su multijugador se lanzó gratis, algo nuevo para un Halo principal.",
+  "Halo: Combat Evolved": "Halo no nació como un shooter en primera persona: en sus inicios se pensó como un juego de estrategia.",
+  "Halo: Reach": "Desde el inicio sabes que Reach va a caer, así que cada victoria del Equipo Noble se siente agridulce.",
+  "Resident Evil": "El susto de los perros que rompen la ventana del pasillo se volvió una de las escenas más famosas del terror en videojuegos.",
+  "Resident Evil 0": "El villano se relaciona con sanguijuelas capaces de unirse y formar una figura humana que canta ópera.",
+  "Resident Evil 2": "Capcom desechó una versión casi terminada del juego, conocida por los fans como Resident Evil 1.5, y empezó de nuevo.",
+  "Resident Evil 3: Nemesis": "Némesis puede aparecer cuando menos lo esperas y solo sabe decir una palabra: «S.T.A.R.S.».",
+  "Resident Evil 4": "Una versión temprana y descartada de Resident Evil 4 terminó convirtiéndose en Devil May Cry.",
+  "Resident Evil 5": "El villano Wesker regresa con una fuerza y velocidad tan exageradas que esquiva balas como en una película de acción.",
+  "Resident Evil 6": "Jake, uno de los protagonistas, es hijo de Albert Wesker, el gran villano clásico de la saga.",
+  "Resident Evil 7: Biohazard": "Jack Baker te persigue por la casa hablando como si fueras un invitado maleducado en su cena familiar.",
+  "Resident Evil Village": "Lady Dimitrescu se hizo tan famosa antes del lanzamiento que se convirtió en la cara del juego sin ser la villana principal.",
+  "Assassin's Creed": "El salto de fe desde lo alto de una torre a un montón de paja se volvió el símbolo más famoso de la saga.",
+  "Assassin's Creed II": "Ezio puede volar por Venecia usando la máquina voladora diseñada por Leonardo da Vinci.",
+  "Assassin's Creed III": "Connor puede trepar árboles y moverse por el bosque saltando de rama en rama como nunca antes en la serie.",
+  "Assassin's Creed IV: Black Flag": "Muchos fans lo consideran el mejor juego de piratas que se ha hecho, incluso por encima de otros Assassin's Creed.",
+  "Assassin's Creed Odyssey": "Kassandra es considerada por muchos fans la protagonista más carismática de toda la saga.",
+  "Assassin's Creed Origins": "En el juego puedes acariciar gatos, y ellos te siguen un rato por las calles de Egipto.",
+  "Assassin's Creed Syndicate": "Evie Frye fue la primera protagonista femenina principal en un juego grande de la saga.",
+  "Assassin's Creed Valhalla": "Eivor puede participar en concursos de insultos rimados, una tradición vikinga llamada flyting.",
+  "Grand Theft Auto III": "El protagonista Claude casi no habla en todo el juego, y aun así se volvió uno de los personajes más recordados de la saga.",
+  "Grand Theft Auto IV": "Niko puede salir con amigos a jugar boliche, y esa frase se volvió un meme muy famoso entre los fans.",
+  "Grand Theft Auto V": "Es uno de los videojuegos más vendidos de toda la historia y ha salido en tres generaciones de consolas.",
+  "Grand Theft Auto: San Andreas": "El minijuego oculto Hot Coffee causó un escándalo tan grande que el juego tuvo que cambiar su clasificación a solo para adultos.",
+  "Grand Theft Auto: Vice City": "Tommy Vercetti fue interpretado por Ray Liotta, el actor de la película Buenos muchachos.",
+  "Hollow Knight": "Lo hicieron principalmente tres personas y aun así compite con juegos de estudios gigantes.",
+  "Hollow Knight: Silksong": "Su espera fue tan larga que cada anuncio de Nintendo generaba la misma pregunta: ¿saldrá Silksong?",
+  "Red Dead Redemption": "La expansión Undead Nightmare convirtió el oeste en una historia de zombis muy querida por los fans.",
+  "Red Dead Redemption 2": "Arthur puede engordar o adelgazar según lo que coma, y su ropa se ensucia si no se baña.",
+  "The Legend of Zelda: Breath of the Wild": "Puedes terminar el juego sin completar la historia principal, solo yendo directo al castillo a pelear contra Ganon.",
+  "The Legend of Zelda: Majora's Mask": "La Luna con cara enojada bajando del cielo es una de las imágenes más inquietantes de Nintendo.",
+  "The Legend of Zelda: Ocarina of Time": "Epona, la yegua de Link, se ganó llamándola con una canción tocada en la ocarina.",
+  "The Legend of Zelda: Skyward Sword": "El villano Grahim se volvió famoso por su forma extraña y teatral de hablar y moverse.",
+  "The Legend of Zelda: Tears of the Kingdom": "Los fans crearon robots gigantes y naves voladoras usando solo las piezas que el juego les daba.",
+  "The Legend of Zelda: The Wind Waker": "Con los años, el estilo de dibujos que al inicio fue criticado terminó siendo uno de los más queridos de la saga.",
+  "The Legend of Zelda: Twilight Princess": "Midna esconde un secreto sobre su verdadera forma que solo se revela al final de la aventura.",
+  "The Witcher": "CD Projekt Red era un estudio pequeño y casi desconocido cuando lanzó este juego.",
+  "The Witcher 2: Assassins of Kings": "Según la elección que hagas, puedes ver una versión muy distinta de la historia y perderte zonas enteras.",
+  "The Witcher 3: Wild Hunt": "El minijuego de cartas Gwent gustó tanto que después tuvo su propio juego independiente.",
+  "Final Fantasy": "El nombre del juego nació de que el equipo creía que sería su fantasía final si no funcionaba.",
+  "Final Fantasy VI": "El villano Kefka es recordado por su risa y por lograr destruir gran parte del mundo.",
+  "Final Fantasy VII": "La muerte de un personaje muy querido en este juego sorprendió a millones de jugadores.",
+  "Final Fantasy X": "El deporte blitzball, que se juega bajo el agua, es tan querido que muchos piden un juego solo de eso.",
+  "Final Fantasy XVI": "Puedes pelear controlando directamente a Ifrit, el monstruo de fuego, contra otros gigantes.",
+  "Metal Gear Solid": "Para encontrar una frecuencia de radio importante tenías que mirar la caja física del juego.",
+  "Metal Gear Solid 3: Snake Eater": "La pelea contra el francotirador The End puede ganarse esperando muchos días de verdad, porque el personaje muere de viejo.",
+  "Metal Gear Solid 4: Guns of the Patriots": "Una de las escenas finales dura tanto que casi parece una película completa dentro del juego.",
+  "Metal Gear Solid V: The Phantom Pain": "El perro D-Dog crece contigo y aprende a marcar enemigos con su olfato.",
+  "Metal Gear Solid: Peace Walker": "Puedes reclutar soldados enemigos dormidos y ponerlos a trabajar en tu base.",
+  "Pokémon Blanco y Negro": "El villano N es de los personajes más queridos de la saga porque no es un malo común.",
+  "Pokémon Diamante y Perla": "En estos juegos puedes bajar a unas cuevas subterráneas y cavar buscando fósiles y tesoros.",
+  "Pokémon Escarlata y Púrpura": "Puedes jugar la aventura junto a amigos en el mismo mundo al mismo tiempo.",
+  "Pokémon Oro y Plata": "Es de los pocos juegos de la saga donde puedes visitar dos regiones completas.",
+  "Pokémon Rojo y Azul": "El Pokémon Mew se metió en el juego casi en secreto, sin que casi nadie del equipo lo supiera al principio.",
+  "Pokémon Rubí y Zafiro": "Aquí nacieron las habilidades especiales de cada Pokémon, que cambian cómo pelean.",
+  "Super Mario 64": "Puedes estirar la cara de Mario en la pantalla de inicio como si fuera de goma.",
+  "Super Mario Bros.": "El primer nivel está hecho para enseñarte a jugar sin necesidad de leer instrucciones.",
+  "Super Mario Bros. 3": "En este juego Mario puede convertirse en estatua para esconderse de los enemigos.",
+  "Super Mario Galaxy": "La música de este juego se grabó con una orquesta de verdad, algo raro en Mario hasta entonces.",
+  "Super Mario Odyssey": "Con Cappy puedes convertirte en un dinosaurio gigante y caminar con él.",
+  "Super Mario World": "Yoshi cambia de poder según el color del caparazón que se coma.",
+  "Batman: Arkham Asylum": "Las voces de Batman y el Joker son de Kevin Conroy y Mark Hamill, los mismos de la serie animada clásica de los años noventa.",
+  "Batman: Arkham City": "El Joker está enfermo por lo que pasó en el juego anterior, y eso pone en marcha casi toda la historia.",
+  "Batman: Arkham Knight": "Fue el primer juego de la saga Arkham clasificado solo para adultos en Estados Unidos por su contenido más fuerte.",
+  "Batman: Arkham Origins": "El juego esconde un giro: quien parece ser el villano principal no es quien realmente está moviendo los hilos.",
+  "Devil May Cry": "El nombre de Dante y varios personajes vienen de la obra clásica La Divina Comedia, de Dante Alighieri.",
+  "Devil May Cry 2": "En esta entrega Dante decide cosas importantes lanzando una moneda al aire, algo muy distinto a su actitud burlona de otros juegos.",
+  "Devil May Cry 3": "En la edición especial de este juego, Vergil se volvió un personaje jugable con su propia katana, Yamato.",
+  "Devil May Cry 4": "La voz de Nero en inglés es de Johnny Yong Bosch, conocido por haber sido un Power Ranger en televisión.",
+  "Devil May Cry 5": "Las criaturas de V, como el pájaro Griffon y la pantera Shadow, están inspiradas en enemigos del primer Devil May Cry.",
+  "Horizon Forbidden West": "En este juego Aloy por fin puede volar montada en una máquina llamada Sunwing, algo que los fans pedían desde el primero.",
+  "Horizon Zero Dawn": "Las máquinas Cuellilargo se escalan como torres vivas para revelar el mapa de cada zona.",
+  "Marvel's Spider-Man": "Stan Lee, creador de Spider-Man, aparece en una escena corta atendiendo en un restaurante de la ciudad.",
+  "Marvel's Spider-Man 2": "La voz de Venom en inglés es de Tony Todd, un actor muy conocido por películas de terror como Candyman.",
+  "Marvel's Spider-Man: Miles Morales": "Miles puede llevar un gato con máscara de Spider-Man en la mochila, y el gato ayuda en algunos ataques especiales.",
+  "The Last of Us": "La escena de las jirafas en Salt Lake City es una de las más recordadas porque da un momento de calma en medio de tanta tristeza.",
+  "The Last of Us Part II": "Ellie puede tocar la guitarra en el juego y tú controlas los acordes con el mando para formar canciones.",
+  "Uncharted 2: Among Thieves": "El juego empieza con Drake herido colgando de un tren a punto de caer por un precipicio, y luego cuenta cómo llegó ahí.",
+  "Uncharted 3: Drake's Deception": "La villana Katherine Marlowe conoce a Drake desde que era un niño huérfano que robaba para sobrevivir.",
+  "Uncharted 4: A Thief's End": "El final muestra a Drake ya mayor contándole sus aventuras a su hija Cassie, cerrando su historia como cazador de tesoros.",
+  "Uncharted: Drake's Fortune": "Los actores grabaron voz y movimientos al mismo tiempo, como en una película, para que las escenas se sintieran más naturales.",
+  "BioShock": "La frase 'Would you kindly' esconde uno de los giros más famosos de los videojuegos.",
+  "BioShock 2": "Proteger a las Little Sisters siendo un Big Daddy cambió cómo los fans veían a esos gigantes.",
+  "BioShock Infinite": "Su final hizo que miles de jugadores volvieran a jugarlo solo para entender qué pasó.",
+  "Dark Souls": "Su frase más famosa, 'Praise the Sun', salió de un personaje alegre en un mundo casi sin esperanza.",
+  "Dark Souls II": "Es el Dark Souls más discutido por los fans, y justo por eso mucha gente lo defiende con cariño.",
+  "Dark Souls III": "Su primer jefe, Iudex Gundyr, ya te enseña en minutos que aquí nadie te va a regalar nada.",
+  "Elden Ring": "Malenia se volvió tan famosa por lo difícil que es, que un jugador se hizo leyenda ayudando a otros a vencerla casi sin ropa.",
+  "Fallout": "Su frase 'War. War never changes' se volvió la frase más famosa de toda la saga.",
+  "Fallout 2": "Puedes terminarlo de formas muy distintas según cómo hables, pelees o engañes a la gente.",
+  "Fallout 3": "Al salir del refugio por primera vez, la luz te ciega un momento, igual que a tu personaje.",
+  "Fallout 4": "Tu compañero más querido es Dogmeat, un perro que no muere y te ayuda a encontrar cosas.",
+  "Fallout: New Vegas": "Empiezas el juego después de que te disparan y te dejan en una tumba, y aun así sobrevives.",
+  "Mass Effect": "Puedes salvar o condenar especies enteras con una sola decisión, y el juego lo recuerda.",
+  "Mass Effect 2": "Si juegas mal la misión final, hasta Shepard puede morir y la historia se corta ahí.",
+  "Mass Effect 3": "Es de los pocos juegos donde un archivo guardado de años atrás cambia escenas enteras.",
+  "The Elder Scrolls III: Morrowind": "Puedes volar, saltar altísimo y hasta crear hechizos tan locos que rompen el juego.",
+  "The Elder Scrolls IV: Oblivion": "Los caballos se podían comprar, pero algunos jugadores preferían robarlos y huir de los guardias.",
+  "The Elder Scrolls V: Skyrim": "Un guardia se hizo meme mundial por decir que antes era aventurero, hasta que una flecha le dio en la rodilla.",
+  "Doom": "Su modo multijugador por red ayudó a popularizar la palabra deathmatch entre los jugadores.",
+  "Doom (2016)": "En esta versión el Doom Slayer no habla, pero su forma de romper máquinas y tirar pantallas cuenta su enojo sin decir una palabra.",
+  "Doom Eternal": "El juego convierte pelear en una especie de ajedrez rápido, porque quedarte quieto unos segundos suele significar morir.",
+  "Doom II": "El jefe final es una cabeza gigante de Romero escondida dentro del Icono del Pecado, y el juego lo anuncia con un mensaje al revés.",
+  "Kingdom Hearts": "Mickey Mouse aparece solo unos segundos al final porque Disney limitó mucho cuánto podía salir en el primer juego.",
+  "Kingdom Hearts Birth by Sleep": "Aqua queda atrapada en el Reino de la Oscuridad, y su historia tardó años en continuar en juegos posteriores.",
+  "Kingdom Hearts II": "El prólogo con Roxas dura varias horas y muchos jugadores al principio creyeron que Sora ya no sería el protagonista.",
+  "Kingdom Hearts III": "En el mundo de Toy Story, Sora, Donald y Goofy se convierten en juguetes y pueden pilotar robots de juguete gigantes.",
+  "Metroid Dread": "Los E.M.M.I. escuchan tus pasos, así que correr sin pensar en sus zonas es la forma más rápida de acabar atrapado.",
+  "Metroid Fusion": "Fusion es de los pocos Metroid donde el mayor miedo no es un monstruo gigante, sino verte a ti misma viniendo a cazarte.",
+  "Metroid Prime": "Shigeru Miyamoto sugirió la vista en primera persona y vigiló de cerca que el juego siguiera siendo de exploración, no solo de tiros.",
+  "Metroid: Zero Mission": "Al terminarlo se desbloquea el Metroid original de NES completo dentro del cartucho.",
+  "Persona 3": "Su mascota es Koromaru, un perro que también puede invocar una Persona y pelear junto al grupo.",
+  "Persona 4": "Teddie, el oso que vive dentro del televisor, termina saliendo al mundo real y trabajando en una tienda.",
+  "Persona 5": "El gato Morgana insiste en que no es un gato y en el mundo de los palacios se convierte en un autobús para transportar al grupo.",
+  "Sonic Adventure": "El juego incluía los Chao, mascotas virtuales que podías criar y llevar en la memoria VMU de Dreamcast.",
+  "Sonic Frontiers": "En Frontiers, Sonic puede dibujar un círculo corriendo alrededor de enemigos para dañarlos con el truco Cyloop.",
+  "Sonic Generations": "En el doblaje, el Sonic clásico no habla porque en sus juegos originales tampoco tenía voz.",
+  "Sonic the Hedgehog": "Sonic fue elegido entre ideas como un conejo y un armadillo, y su color azul combinaba con el logo de Sega.",
+  "Sonic the Hedgehog 2": "Su lanzamiento se celebró como el Sonic 2sday, uno de los primeros grandes días de estreno coordinados en videojuegos.",
+  "Super Metroid": "Su final contra Mother Brain es famoso porque el bebé metroid salva a Samus dándole su energía en el último momento."
+};
 
 // Al tocar un juego se abre su propia página, como en Wikipedia:
 // se esconde el catálogo y se muestra el artículo completo del juego.
@@ -508,15 +831,17 @@ function abrirPagina(titulo, guardarEnHistorial) {
       <p><strong>Plataformas:</strong> ${juego.plataforma}</p>
       <p><strong>Género:</strong> ${juego.genero}</p>
     </div>
-    <h2>La historia</h2>
-    <p class="descripcion historia-larga">${HISTORIAS_SAGA[juego.saga] || juego.descripcion}</p>
-    <h2>Cómo se creó</h2>
-    <p class="descripcion historia-larga">${DATOS_SAGA[juego.saga] ? DATOS_SAGA[juego.saga].creacion : ""}</p>
+    ${juego.orden === 1 ? `
+    <h2>La historia de la saga</h2>
+    <p class="descripcion historia-larga">${HISTORIAS_SAGA[juego.saga] || juego.descripcion}</p>` : ""}
+    <h2>Cómo se creó este juego</h2>
+    <p class="descripcion historia-larga">${CREACION_JUEGO[juego.titulo] || (DATOS_SAGA[juego.saga] ? DATOS_SAGA[juego.saga].creacion : "")}</p>
+    ${juego.orden === 1 ? `
     <h2>La empresa detrás</h2>
-    <p class="descripcion historia-larga">${EXTRA_SAGA[juego.saga] ? EXTRA_SAGA[juego.saga].fundadores : ""}</p>
+    <p class="descripcion historia-larga">${EXTRA_SAGA[juego.saga] ? EXTRA_SAGA[juego.saga].fundadores : ""}</p>` : ""}
     <h2>Dato que llama la atención</h2>
-    <p class="descripcion historia-larga">${EXTRA_SAGA[juego.saga] ? EXTRA_SAGA[juego.saga].dato : ""}</p>
-    ${EXTRA_SAGA[juego.saga] && EXTRA_SAGA[juego.saga].torneos ? `
+    <p class="descripcion historia-larga">${DATO_JUEGO[juego.titulo] || (EXTRA_SAGA[juego.saga] ? EXTRA_SAGA[juego.saga].dato : "")}</p>
+    ${juego.orden === 1 && EXTRA_SAGA[juego.saga] && EXTRA_SAGA[juego.saga].torneos ? `
     <h2>Torneos y campeones</h2>
     <ul class="lista-historia">
       ${EXTRA_SAGA[juego.saga].torneos.map((t) => `<li>${t}</li>`).join("")}
@@ -527,20 +852,20 @@ function abrirPagina(titulo, guardarEnHistorial) {
     <ol class="lista-historia">
       ${sagaCompleta.map((j) => `
         <li class="${j.titulo === juego.titulo ? "actual" : ""}">
-          <button class="enlace-juego" data-titulo="${j.titulo}"><strong>#${j.orden} ${j.titulo}</strong> (${j.anio})</button>
+          <button type="button" class="enlace-juego" data-titulo="${j.titulo}"><strong>#${j.orden} ${j.titulo}</strong> (${j.anio})</button>
         </li>`).join("")}
     </ol>
     ${parecidos.length ? `
     <h2>Si te gusta, prueba también</h2>
     <ul class="lista-historia">
       ${parecidos.map((j) => `
-        <li><button class="enlace-juego" data-titulo="${j.titulo}"><strong>${j.titulo}</strong> (${j.anio})</button> · ${j.saga}</li>`).join("")}
+        <li><button type="button" class="enlace-juego" data-titulo="${j.titulo}"><strong>${j.titulo}</strong> (${j.anio})</button> · ${j.saga}</li>`).join("")}
     </ul>` : ""}`;
   document.body.classList.add("en-articulo");
   paginaJuego.classList.remove("pagina-oculta");
   window.scrollTo(0, 0);
   if (guardarEnHistorial !== false) {
-    history.pushState({ juego: titulo }, "", "#juego=" + encodeURIComponent(titulo));
+    try { history.pushState({ juego: titulo }, "", "#juego=" + encodeURIComponent(titulo)); } catch (e) {}
   }
 }
 
@@ -550,21 +875,45 @@ function volverAlCatalogo() {
   window.scrollTo(0, 0);
 }
 
+
+// Busca el elemento padre con una clase (compatible con celulares viejitos).
+function buscarClase(elemento, clase) {
+  let actual = elemento;
+  while (actual && actual !== document.body) {
+    if (actual.classList && actual.classList.contains(clase)) return actual;
+    actual = actual.parentElement;
+  }
+  return null;
+}
+
 resultados.addEventListener("click", (evento) => {
-  const boton = evento.target.closest(".ver-historia");
-  const tarjeta = evento.target.closest(".tarjeta");
+  const botonSaga = buscarClase(evento.target, "saga-boton");
+  if (botonSaga) {
+    filtroSaga.value = botonSaga.dataset.saga;
+    mostrar();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (buscarClase(evento.target, "volver-sagas")) {
+    filtroSaga.value = "";
+    mostrar();
+    window.scrollTo(0, 0);
+    return;
+  }
+  const boton = buscarClase(evento.target, "ver-historia");
+  const tarjeta = buscarClase(evento.target, "tarjeta");
   const titulo = boton ? boton.dataset.titulo
     : tarjeta ? tarjeta.querySelector("h2").textContent : null;
   if (titulo) abrirPagina(titulo);
 });
 
 paginaContenido.addEventListener("click", (evento) => {
-  const enlace = evento.target.closest(".enlace-juego");
+  const enlace = buscarClase(evento.target, "enlace-juego");
   if (enlace) abrirPagina(enlace.dataset.titulo);
 });
 
 botonVolver.addEventListener("click", () => {
-  history.pushState({}, "", location.pathname + location.search);
+  try { history.pushState({}, "", location.pathname + location.search); } catch (e) {}
   volverAlCatalogo();
 });
 
