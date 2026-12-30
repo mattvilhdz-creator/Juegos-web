@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Catálogo de Videojuegos</title>
   <meta name="description" content="Catálogo de videojuegos con buscador y guía del orden de la historia de cada saga." />
-  <link rel="stylesheet" href="estilos.css?v=20261228-netflix" />
+  <link rel="stylesheet" href="estilos.css?v=20261230-filas" />
 </head>
 <body>
   <header>
@@ -474,7 +474,7 @@ function mostrar() {
       if (!porSaga.has(juego.saga)) porSaga.set(juego.saga, []);
       porSaga.get(juego.saga).push(juego);
     }
-    conteo.textContent = porSaga.size + " sagas · desliza cada fila de lado, como Netflix";
+    conteo.textContent = porSaga.size + " sagas · desliza cada fila de lado para ver sus juegos en orden";
     resultados.innerHTML = [...porSaga.entries()]
       .sort((a, b) => a[0].localeCompare(b[0]))
       .map(([saga, juegos]) => `
